@@ -20,6 +20,7 @@ pub fn run_window<V: Render + 'static>(
             }
         })
         .detach();
+        theme::set_glass(true);
         let bounds = Bounds::centered(None, size(px(width), px(height)), cx);
         let options = WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
@@ -29,7 +30,7 @@ pub fn run_window<V: Render + 'static>(
                 appears_transparent: true,
                 traffic_light_position: Some(point(px(14.0), px(14.0))),
             }),
-            window_background: WindowBackgroundAppearance::Opaque,
+            window_background: WindowBackgroundAppearance::Blurred,
             ..Default::default()
         };
         if let Err(e) = cx.open_window(options, move |window, cx| cx.new(|cx| build(window, cx))) {

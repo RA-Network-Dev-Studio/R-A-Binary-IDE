@@ -343,7 +343,7 @@ pub fn validate_install_directory(directory: &Path) -> anyhow::Result<()> {
         "RefusedUnsafeTarget: use a dedicated R&A installation directory"
     );
     anyhow::ensure!(
-        directory.is_absolute() && directory.parent().is_some_and(|p| p.parent().is_some()),
+        directory.is_absolute() && directory.file_name().is_some(),
         "Choose an absolute dedicated installation directory"
     );
     anyhow::ensure!(
@@ -487,6 +487,16 @@ pub fn schedule_self_delete(executable: &Path) -> anyhow::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(windows)]
+    #[test]
+    fn accepts_dedicated_direct_child_of_drive_but_rejects_drive_root() {
+        let drive = PathBuf::from(r"D:\");
+        let target = drive.join(format!("R&A Binary IDE-test-{}", std::process::id()));
+        assert!(validate_install_directory(&target).is_ok());
+        assert!(validate_install_directory(&drive).is_err());
+        assert!(sweeper::is_safe_purge_target(&target).is_err());
+    }
+
     #[test]
     fn portable_resolution_ignores_normal_override() {
         let root = env::temp_dir().join(format!("ra-release-portable-{}", std::process::id()));

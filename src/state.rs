@@ -256,9 +256,11 @@ pub fn resolve_uninstaller(executable: &Path, exports: &Path) -> Option<PathBuf>
         .find(|path| path.is_file())
 }
 
+fn default_glass() -> bool { true }
+
 #[derive(serde::Serialize, serde::Deserialize)]
 struct SettingsFile {
-    #[serde(default)]
+    #[serde(default = "default_glass")]
     glass: bool,
     language: usize,
     light: bool,
@@ -374,7 +376,7 @@ impl IdeState {
             danger_status: None,
             shortcuts: ShortcutMap::default(),
             theme_mode: ThemeMode::NeonMidnightDark,
-            glass_enabled: false,
+            glass_enabled: true,
             default_speed: SPEEDS[0].1,
             python_translator_open: false,
             ai_config: AiConfig::restore(&dir),
@@ -2322,6 +2324,7 @@ mod stage10_tests {
         let dir = s.export_dir.clone();
         s.set_language(Language::Hebrew);
         s.set_theme(ThemeMode::FrostedIceLight);
+        assert!(s.glass_enabled);
         s.toggle_glass();
         s.set_default_speed(50);
         s.cycle_shortcut(ShortcutAction::Run);
@@ -2329,7 +2332,7 @@ mod stage10_tests {
         s = IdeState::with_export_dir(dir.clone());
         assert_eq!(s.language, Language::Hebrew);
         assert_eq!(s.theme_mode, ThemeMode::FrostedIceLight);
-        assert!(s.glass_enabled);
+        assert!(!s.glass_enabled);
         assert_eq!(s.execution_speed_ms, 50);
         assert_eq!(s.shortcuts.action("F6"), Some(ShortcutAction::Run));
         s.demo_sign_in(AuthProvider::Google);

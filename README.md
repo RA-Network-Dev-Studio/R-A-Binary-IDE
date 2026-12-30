@@ -25,7 +25,7 @@ A native Windows x86-64 binary development environment written in Rust and GPUI.
 - Assemble programs from built-in snippets and templates, organize files in the Explorer and save authenticated project archives.
 - Translate instructions into readable Python as you edit, or request optional AI refinement with Google AI Studio, Groq or local Ollama.
 - Export raw machine code and native Windows console executables with translated read, write and exit syscalls.
-- Customize dark/light appearance, optional glass transparency, language, execution speed and keyboard shortcuts.
+- Customize dark/light appearance, glass transparency (enabled by default), language, execution speed and keyboard shortcuts.
 - Build the Windows installer, portable application and uninstaller directly from the IDE.
 
 ## Quick start

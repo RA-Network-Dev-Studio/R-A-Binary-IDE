@@ -49,7 +49,7 @@ fn same_or_under(path: &Path, root: &Path) -> bool {
 
 fn path_shape_safe(path: &Path) -> bool {
     if !path.is_absolute()
-        || path.parent().and_then(Path::parent).is_none()
+        || path.file_name().is_none()
         || path.components().any(|component| {
             matches!(
                 component,
