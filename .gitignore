@@ -1,0 +1,27 @@
+/target/
+/exports/
+/RA-Portable-Data/
+**/account.session
+**/ai_config.cfg
+**/settings.cfg
+*.ra-bin-proj
+
+# Distribution binaries belong on GitHub Releases.
+/release/
+*.exe
+*.dll
+*.pdb
+*.zip
+*.bin
+*.log
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+**/RA-Portable-Data/
+**/exports/
+**/account.session
+**/ai_config.cfg
+**/settings.cfg

@@ -1,0 +1,38 @@
+R&A SOFTWARE LICENSE & TERMS OF USE
+Version 1.0 — Stage 12
+
+1. License. R&A grants you a non-exclusive, personal license to install,
+copy for backup, and use R&A Binary IDE for lawful software development,
+education, research and experimentation. You may use the portable edition
+on computers you are authorized to use. Ownership of the software, branding,
+and original assets remains with their respective owners.
+
+2. Your projects. You retain ownership of your original projects and code.
+You are responsible for backing up projects, encryption passwords, and
+configuration. Factory reset and uninstallation can remove local data.
+
+3. Acceptable use. Use the IDE only on systems and material you are authorized
+to access. Do not misuse the emulator, export functions, or AI features to
+harm others, infringe rights, or violate applicable law.
+
+4. Third-party services. Optional Google, GitHub, Groq, Gemini and Ollama
+features are governed by their respective terms and privacy policies.
+AI requests send the selected binary and translation to the configured
+provider only when requested. You are responsible for provider credentials,
+charges, and reviewing generated output before use.
+
+5. Privacy. Account profile and preferences are stored locally. Portable mode
+places IDE data next to its executable. Online integrations and external
+providers may process information according to their terms.
+
+6. Warranty and liability. The software is supplied as available, without
+promises of uninterrupted operation, fitness for a particular purpose, or
+accuracy of emulation or AI output, to the extent permitted by law. Nothing
+in this agreement limits rights or remedies that cannot lawfully be waived.
+
+7. Updates, termination and removal. You may stop using and uninstall the
+software at any time. The license ceases if you materially breach these terms.
+Third-party components remain subject to their applicable licenses.
+
+By accepting, you acknowledge these terms and consent to installation in the
+selected directory and creation of the per-user shortcuts and uninstall entry.

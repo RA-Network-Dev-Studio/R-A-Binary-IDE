@@ -1,0 +1,67 @@
+[package]
+name = "ra-binary-ide"
+version = "0.4.0"
+edition = "2021"
+description = "R&A Binary IDE: binary IDE with an x86-64 emulator, time-travel debugger, console and virtual GPU and .bin/.exe export"
+publish = false
+default-run = "ra-binary-ide"
+authors = ["R&A"]
+
+# core_tests.rs compiles every GPUI-free module, so it is where `cargo test`
+# runs the unit tests; this avoids running them a second time in the binary.
+[[bin]]
+name = "ra-binary-ide"
+path = "src/main.rs"
+test = false
+
+[lib]
+name = "ra_binary_ide"
+path = "src/lib.rs"
+test = false
+doctest = false
+
+[[bin]]
+name = "ra-binary-ide-setup"
+path = "src/bin/setup.rs"
+test = false
+
+[[bin]]
+name = "ra-binary-ide-portable"
+path = "src/bin/portable.rs"
+test = false
+
+[[bin]]
+name = "uninstall"
+path = "src/bin/uninstall.rs"
+test = false
+
+[[test]]
+name = "core_tests"
+path = "core_tests.rs"
+
+[[test]]
+name = "red_team_security"
+path = "tests/red_team_security.rs"
+
+[dependencies]
+# Pinned to the crates.io release the UI code was written against.
+# GPUI no longer lives in the zed-industries/zed repository (moved to
+# zed-industries/gpui in December 2026), so do not point this at the Zed repo.
+gpui = "=0.2.2"
+anyhow = "1"
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+getrandom = "0.2"
+base64 = "0.22"
+url = "2"
+tokio = { version = "1", features = ["rt", "time", "net"] }
+reqwest = { package = "zed-reqwest", version = "=0.12.15-zed", default-features = false, features = ["json", "rustls-tls-native-roots"] }
+
+# libc 0.2.190 removed ENOATTR, which xattr 0.2.3 (a dependency of gpui) uses.
+# Without this cap the Linux build fails inside xattr.
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = ">=0.2.180, <0.2.190"
+
+[profile.dev.package."*"]
+opt-level = 2
