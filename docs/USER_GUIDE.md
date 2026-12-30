@@ -273,7 +273,7 @@ Build all four Windows executables from the existing locked dependency set:
     cargo test --locked
     cargo check --all-targets --locked
 
-The GitHub release distributes ra-binary-ide-setup.exe, ra-binary-ide-portable.exe and uninstall.exe. Download all three files into the same folder before running setup. The portable executable doubles as the installation payload when setup copies it under the standard ra-binary-ide.exe name. Source builds additionally produce the standard executable directly.
+The GitHub release distributes ra-binary-ide-setup.exe, ra-binary-ide-portable.exe and uninstall.exe. Setup is self-contained and can install its own executable as the IDE and uninstaller; adjacent desktop, portable or uninstaller executables are used when available. The native folder picker selects the installation destination. Source builds additionally produce the standard executable directly.
 
 Setup is a four-page native GPUI wizard. Accept the R&A terms, select a dedicated
 empty installation directory (default %LOCALAPPDATA%/R&A/BinaryIDE), and install.

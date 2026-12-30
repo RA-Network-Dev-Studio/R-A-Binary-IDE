@@ -29,7 +29,7 @@ impl Render for ActivityBar {
                 .tooltip(hint(text))
                 .on_click(on_state_click(&self.state, action))
         };
-        let t = |key| i18n::text(language, key);
+        let t = |key| i18n::display_text(language, key);
         div()
             .flex()
             .flex_none()

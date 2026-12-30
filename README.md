@@ -11,7 +11,7 @@ A native Windows x86-64 binary development environment written in Rust and GPUI.
 ![Rust](https://img.shields.io/badge/Rust-stable-D56735)
 ![GPUI](https://img.shields.io/badge/GPUI-0.2.2-7167E8)
 ![Final release](https://img.shields.io/badge/Stage-14-16A085)
-![Tests](https://img.shields.io/badge/Tests-132%20passed-2E8555)
+![Tests](https://img.shields.io/badge/Tests-133%20passed-2E8555)
 
 </div>
 
@@ -35,16 +35,16 @@ Download the Windows executables from [Final Release V2](https://github.com/RA-N
 | Download | Purpose |
 | --- | --- |
 | [ra-binary-ide-setup.exe](https://github.com/RA-Network-Dev-Studio/R-A-Binary-IDE/releases/download/v0.4.0-final-v2/ra-binary-ide-setup.exe) | Installation wizard |
-| [ra-binary-ide-portable.exe](https://github.com/RA-Network-Dev-Studio/R-A-Binary-IDE/releases/download/v0.4.0-final-v2/ra-binary-ide-portable.exe) | Standalone portable application and installer payload |
+| [ra-binary-ide-portable.exe](https://github.com/RA-Network-Dev-Studio/R-A-Binary-IDE/releases/download/v0.4.0-final-v2/ra-binary-ide-portable.exe) | Standalone portable application |
 | [uninstall.exe](https://github.com/RA-Network-Dev-Studio/R-A-Binary-IDE/releases/download/v0.4.0-final-v2/uninstall.exe) | Scoped uninstaller |
 
-For a standard installation, download all three files to the same folder and run setup. For portable use, run the portable executable directly; its data is stored beside it in RA-Portable-Data.
+For a standard installation, download and run the self-contained setup executable. Choose the destination folder using the native folder picker. For portable use, run the portable executable directly; its data is stored beside it in RA-Portable-Data.
 
 1. Cycle the template selector to **Hello Console**, then press **F5**.
 2. Try **Counter Loop** with a breakpoint, or **Pixel Gradient** to see the virtual GPU.
 3. Press **Ctrl+P** to open the live Python translator.
 
-The 42px transparent Liquid Glass titlebar places red, yellow and green window controls on the far left in every language.
+The 42px transparent Liquid Glass titlebar places red, yellow and green window controls on the far left in every language. Drag the brand or empty titlebar space to move the window. Theme and language menus allow direct selection.
 
 ## Screenshots
 
@@ -63,6 +63,14 @@ The 42px transparent Liquid Glass titlebar places red, yellow and green window c
 | Settings Center | AI Assistant |
 | --- | --- |
 | ![Theme and shortcuts](docs/screenshots/settings-center.jpg) | ![Ollama provider controls](docs/screenshots/ai-assistant-ollama.jpg) |
+
+| Setup welcome | Installation folder picker |
+| --- | --- |
+| ![Setup with new traffic lights](docs/screenshots/setup-welcome.jpg) | ![Install page with folder chooser](docs/screenshots/setup-install.jpg) |
+
+| Theme menu | Language menu |
+| --- | --- |
+| ![Direct theme choices](docs/screenshots/theme-menu.jpg) | ![Direct language choices](docs/screenshots/language-menu.jpg) |
 
 More captures: [Account](docs/screenshots/account-center.jpg) · [Danger Zone](docs/screenshots/danger-zone.jpg) · [Snippets](docs/screenshots/snippet-library.jpg) · [Release Suite](docs/screenshots/release-suite-builder.jpg).
 
@@ -132,7 +140,7 @@ File → Build Release Suite (3 EXEs) builds the suite in a background worker an
 
 Stage 14 adds bounded memory and input handling, strict archive path validation, authenticated project parsing, credential-safe logging, endpoint allowlisting and uninstall safeguards.
 
-The Windows verification includes 117 core tests and 15 adversarial tests. See the [security audit](SECURITY_AUDIT.md) and [Windows smoke-test report](docs/WINDOWS_SMOKE_TEST.md) for the exact scope and limitations. The current locked dependency set emits an existing Cargo future-compatibility advisory.
+The Windows verification includes 118 core tests and 15 adversarial tests. See the [security audit](SECURITY_AUDIT.md) and [Windows smoke-test report](docs/WINDOWS_SMOKE_TEST.md) for the exact scope and limitations. The current locked dependency set emits an existing Cargo future-compatibility advisory.
 
 Native exports run under the Windows user security context. The legacy built-in project key is public; use a private password where supported for confidentiality. Keep credentials and runtime exports out of Git.
 

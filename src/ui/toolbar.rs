@@ -24,9 +24,9 @@ impl Toolbar {
         shortcuts: &ShortcutMap,
     ) -> impl IntoElement {
         let state = &self.state;
-        let t = |key| i18n::text(language, key);
+        let t = |key| i18n::display_text(language, key);
         let tip = |key, action| format!("{} ({})", t(key), shortcuts.key(action));
-        let label = |icon: &str, key| format!("{icon} {}", i18n::text(language, key));
+        let label = |icon: &str, key| format!("{icon} {}", i18n::display_text(language, key));
         let back_color = if can_step_back {
             theme::ACCENT_CYAN
         } else {
@@ -100,7 +100,7 @@ impl Toolbar {
     ) -> impl IntoElement {
         let state = &self.state;
         let rtl = language.is_rtl();
-        let t = |key| i18n::text(language, key);
+        let t = |key| i18n::display_text(language, key);
         dir_row(rtl)
             .flex_none()
             .items_center()
@@ -234,8 +234,8 @@ impl Render for Toolbar {
                             "template",
                             format!(
                                 "{}: {} ▾",
-                                i18n::text(language, TextKey::Templates),
-                                i18n::text(language, template.text_key())
+                                i18n::display_text(language, TextKey::Templates),
+                                i18n::display_text(language, template.text_key())
                             ),
                             theme::ACCENT_ORANGE,
                             false,
@@ -259,7 +259,7 @@ impl Render for Toolbar {
                             .text_xs()
                             .text_color(rgb(color))
                             .child(div().size(px(8.0)).rounded_full().bg(rgb(color)))
-                            .child(i18n::text(language, status.text_key())),
+                            .child(i18n::display_text(language, status.text_key())),
                     ),
             );
 

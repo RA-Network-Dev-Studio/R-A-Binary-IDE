@@ -388,6 +388,7 @@ impl Render for WorkspaceView {
             })
             // Menus and modals sit above everything else.
             .children(file_menu)
+            .children(titlebar::menu(&self.state, state))
             .children(settings)
     }
 }

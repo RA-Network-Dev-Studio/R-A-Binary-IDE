@@ -4,7 +4,6 @@
 
 use gpui::{
     div, img, prelude::*, px, rgba, Div, Entity, FontWeight, MouseButton, Window,
-    WindowControlArea,
 };
 
 use crate::i18n::{self, TextKey};
@@ -58,7 +57,7 @@ pub fn traffic_lights(busy: bool) -> Div {
 
 fn actions(state: &Entity<IdeState>, rtl: bool, app: &IdeState) -> Div {
     let language = app.language;
-    let t = |key| i18n::text(language, key);
+    let t = |key| i18n::display_text(language, key);
     let action = |id: &'static str, label: String, key, run: fn(&mut IdeState)| {
         button(id, label, theme::ACCENT_CYAN, false)
             .tooltip(hint(t(key)))
@@ -129,7 +128,7 @@ fn account(state: &Entity<IdeState>, rtl: bool, app: &IdeState) -> Div {
     let accent = user.map_or(theme::ACCENT_CYAN, |u| u.avatar_accent_color);
     let initials = user.map_or("RA", |u| u.avatar_initials.as_str()).to_owned();
     let tooltip = user.map_or_else(
-        || i18n::text(language, TextKey::NotConnected).to_owned(),
+        || i18n::display_text(language, TextKey::NotConnected).to_owned(),
         |u| format!("{} · {}", u.display_name, u.provider.name()),
     );
     let avatar = div()
@@ -170,7 +169,7 @@ fn account(state: &Entity<IdeState>, rtl: bool, app: &IdeState) -> Div {
         .gap_2()
         .child(
             button("settings-gear", "⚙", theme::ACCENT_CYAN, app.settings_open)
-                .tooltip(hint(i18n::text(language, TextKey::Settings)))
+                .tooltip(hint(i18n::display_text(language, TextKey::Settings)))
                 .on_click(on_state_click(state, IdeState::toggle_settings)),
         )
         .child(avatar)
@@ -178,42 +177,39 @@ fn account(state: &Entity<IdeState>, rtl: bool, app: &IdeState) -> Div {
 
 pub fn render(state: &Entity<IdeState>, app: &IdeState, _window: &Window) -> Div {
     let rtl = app.is_rtl();
-    let language = app.language.label();
+    let language = app.language.display_label();
     let brand = dir_row(rtl)
         .flex_none()
         .items_center()
         .gap_2()
-        .child(img(theme::logo_image()).size(px(28.0)))
+        .child(img(theme::mark_image()).size(px(32.0)))
         .child(
             div()
                 .font_weight(FontWeight::BOLD)
                 .whitespace_nowrap()
                 .child("R&A Binary IDE"),
         )
+        .on_mouse_down(MouseButton::Left, |_, window, cx| {
+            crate::ui::window_chrome::begin_move(window);
+            cx.stop_propagation();
+        })
         .child(badge("x86-64", theme::ACCENT_CYAN))
         .when(app.portable_mode, |brand| {
             brand.child(badge("PORTABLE", theme::ACCENT_EMERALD))
         });
 
-    let drag = div()
-        .flex_1()
-        .h_full()
-        .window_control_area(WindowControlArea::Drag)
-        .when(cfg!(target_os = "linux"), |area| {
-            area.on_mouse_down(MouseButton::Left, |_, window, _| window.start_window_move())
-        });
-
+    let drag = crate::ui::window_chrome::drag_region();
     let switchers = dir_row(rtl)
         .flex_none()
         .items_center()
         .gap_2()
         .child(
-            button("theme", theme::mode().label(), theme::ACCENT_VIOLET, false)
-                .on_click(on_state_click(state, IdeState::toggle_theme)),
+            button("theme", format!("{} ▾", theme::mode().label()), theme::ACCENT_VIOLET, false)
+                .on_click(on_state_click(state, |s| s.toggle_chrome_menu(false))),
         )
         .child(
-            button("language", language, theme::ACCENT_CYAN, false)
-                .on_click(on_state_click(state, IdeState::cycle_language)),
+            button("language", format!("{language} ▾"), theme::ACCENT_CYAN, false)
+                .on_click(on_state_click(state, |s| s.toggle_chrome_menu(true))),
         )
         .child(account(state, rtl, app));
 
@@ -239,4 +235,30 @@ pub fn render(state: &Entity<IdeState>, app: &IdeState, _window: &Window) -> Div
                 .child(drag)
                 .child(switchers),
         )
+}
+
+/// The IDE uses an in-window popup so its live execution timer cannot reenter a
+/// native modal message loop. Choices and dismissal use the normal GPUI state.
+pub fn menu(state: &Entity<IdeState>, app: &IdeState) -> Option<Div> {
+    let language = app.chrome_menu?;
+    let rtl = app.is_rtl();
+    let mut panel = div().id("chrome-menu").absolute().top(px(theme::TITLEBAR_HEIGHT))
+        .w(px(200.0)).p_2().gap_1().flex().flex_col()
+        .rounded(px(12.0)).border_1().border_color(theme::glass_border())
+        .bg(theme::alpha(theme::BG_PRIMARY, 0xFA)).occlude();
+    let inset = if language { 74.0 } else { 186.0 };
+    panel = if rtl { panel.left(px(inset)) } else { panel.right(px(inset)) };
+    if language {
+        for (index, choice) in i18n::Language::ALL.into_iter().enumerate() {
+            panel = panel.child(button(("chrome-language", index), choice.display_label(), theme::ACCENT_CYAN, app.language == choice)
+                .on_click(on_state_click(state, move |s| { s.set_language(choice); s.chrome_menu = None; })));
+        }
+    } else {
+        for (index, choice) in [theme::ThemeMode::NeonMidnightDark, theme::ThemeMode::FrostedIceLight].into_iter().enumerate() {
+            panel = panel.child(button(("chrome-theme", index), choice.label(), theme::ACCENT_VIOLET, app.theme_mode == choice)
+                .on_click(on_state_click(state, move |s| { s.set_theme(choice); s.chrome_menu = None; })));
+        }
+    }
+    Some(div().absolute().top_0().bottom_0().left_0().right_0().child(div().id("chrome-menu-backdrop").size_full()
+        .occlude().on_click(on_state_click(state, |s| s.chrome_menu = None)).child(panel)))
 }

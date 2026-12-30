@@ -3,7 +3,7 @@ use crate::theme::{self, rgb};
 use crate::ui::{button, dir_row};
 use gpui::{
     div, img, point, prelude::*, px, rgba, size, App, Application, Bounds, ClickEvent, Div, FontWeight,
-    TitlebarOptions, Window, WindowBackgroundAppearance, WindowBounds, WindowControlArea,
+    TitlebarOptions, Window, WindowBackgroundAppearance, WindowBounds,
     WindowOptions,
 };
 
@@ -66,20 +66,21 @@ pub fn titlebar(
                 .h_full()
                 .items_center()
                 .gap_2()
-                .child(img(theme::logo_image()).size(px(28.0)))
-                .child(div().font_weight(FontWeight::BOLD).child(title))
+                .child(img(theme::mark_image()).size(px(32.0)))
+                .child(div().font_weight(FontWeight::BOLD).child(title)
+                    .on_mouse_down(gpui::MouseButton::Left, |_, window, cx| {
+                        crate::ui::window_chrome::begin_move(window);
+                        cx.stop_propagation();
+                    }))
                 .child(
-                    div()
-                        .flex_1()
-                        .h_full()
-                        .window_control_area(WindowControlArea::Drag),
+                    crate::ui::window_chrome::drag_region(),
                 )
                 .child(
-                    button("wizard-theme", theme::mode().label(), theme::ACCENT_VIOLET, false)
+                    button("wizard-theme", format!("{} ▾", theme::mode().label()), theme::ACCENT_VIOLET, false)
                         .on_click(switch_theme),
                 )
                 .child(
-                    button("wizard-language", language.label(), theme::ACCENT_CYAN, false)
+                    button("wizard-language", format!("{} ▾", language.display_label()), theme::ACCENT_CYAN, false)
                         .on_click(switch_language),
                 ),
         )

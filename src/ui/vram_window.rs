@@ -50,7 +50,7 @@ impl VramWindow {
     }
 
     fn telemetry(&self, mode: VideoMode, memory: &[u8], language: Language) -> String {
-        let hint = i18n::text(language, TextKey::PixelHint);
+        let hint = i18n::display_text(language, TextKey::PixelHint);
         let selected = self.hovered.or(self.pinned);
         let Some((x, y)) = selected else {
             return hint.to_string();
@@ -116,7 +116,7 @@ impl Render for VramWindow {
         let colors = vram::frame(memory, mode);
         let language = state.language;
         let rtl = language.is_rtl();
-        let t = |key| i18n::text(language, key);
+        let t = |key| i18n::display_text(language, key);
         let tokens = theme::tokens().vram();
         let telemetry = self.telemetry(mode, memory, language);
         // The pixel readout is code; only the hint is translated text.

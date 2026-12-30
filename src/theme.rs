@@ -41,6 +41,16 @@ pub fn logo_image() -> Arc<Image> {
         .clone()
 }
 
+pub fn mark_image() -> Arc<Image> {
+    static DARK: OnceLock<Arc<Image>> = OnceLock::new();
+    static LIGHT: OnceLock<Arc<Image>> = OnceLock::new();
+    let (cache, bytes): (_, &[u8]) = match mode() {
+        ThemeMode::NeonMidnightDark => (&DARK, include_bytes!("../assets/logos/ra-mark-dark.png")),
+        ThemeMode::FrostedIceLight => (&LIGHT, include_bytes!("../assets/logos/ra-mark-light.png")),
+    };
+    cache.get_or_init(|| Arc::new(Image::from_bytes(ImageFormat::Png, bytes.to_vec()))).clone()
+}
+
 fn resolve(color: u32) -> u32 {
     // Only Windows and macOS blur the desktop behind the window.
     let blur = cfg!(any(target_os = "windows", target_os = "macos"));

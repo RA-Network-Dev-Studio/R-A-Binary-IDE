@@ -41,6 +41,13 @@ impl Language {
         }
     }
 
+    pub fn display_label(self) -> &'static str {
+        if self.is_rtl() && cfg!(windows) {
+            static LABEL: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+            LABEL.get_or_init(|| visual_rtl(self.label())).as_str()
+        } else { self.label() }
+    }
+
     /// English -> Hebrew -> Spanish -> English.
     pub fn next(self) -> Self {
         match self {
@@ -53,7 +60,7 @@ impl Language {
 
 macro_rules! texts {
     ($($key:ident => $en:expr, $he:expr, $es:expr;)*) => {
-        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+        #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
         pub enum TextKey { $($key,)* }
 
         impl TextKey {
@@ -71,6 +78,35 @@ macro_rules! texts {
             }
         }
     };
+}
+
+/// DirectWrite in GPUI 0.2.2 shapes these interface strings in LTR order.
+/// Apply Unicode bidi ordering once, retaining the logical originals for
+/// accessibility, native menus, tests and other non-rendering consumers.
+pub fn display_text(language: Language, key: TextKey) -> &'static str {
+    if !language.is_rtl() || !cfg!(windows) { return text(language, key); }
+    static VISUAL: std::sync::OnceLock<std::collections::HashMap<TextKey, String>> = std::sync::OnceLock::new();
+    VISUAL.get_or_init(|| TextKey::ALL.iter().map(|&key| (key, visual_rtl(text(Language::Hebrew, key)))).collect())
+        .get(&key).map(String::as_str).unwrap_or_else(|| text(language, key))
+}
+
+pub fn visual_rtl(value: &str) -> String {
+    let bidi = unicode_bidi::BidiInfo::new(value, Some(unicode_bidi::Level::rtl()));
+    let mut output = String::new();
+    for para in &bidi.paragraphs {
+        let (levels, runs) = bidi.visual_runs(para, para.range.clone());
+        for run in runs {
+            if levels[run.start].is_rtl() {
+                output.extend(value[run].chars().rev().map(|c| match c {
+                    '(' => ')', ')' => '(', '[' => ']', ']' => '[',
+                    '{' => '}', '}' => '{', '<' => '>', '>' => '<', _ => c,
+                }));
+            } else {
+                output.push_str(&value[run]);
+            }
+        }
+    }
+    output.chars().filter(|c| !matches!(*c, '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}')).collect()
 }
 
 // Hebrew strings that mix in Latin text or punctuation are wrapped in an
@@ -255,6 +291,7 @@ texts! {
     Elapsed => "Elapsed", "זמן שחלף", "Tiempo transcurrido";
     RegistryClean => "Registry entry removed", "ערך הרישום הוסר", "Registro eliminado";
     CleanupPaths => "Cleanup targets", "יעדי ניקוי", "Rutas de limpieza";
+    BrowseFolder => "Choose folder…", "בחירת תיקייה…", "Elegir carpeta…";
     SetupPayloadMissing => "Place the IDE and uninstaller beside setup.", "מקמו את ה-IDE ואת מסיר ההתקנה לצד קובץ ההתקנה.", "Coloque el IDE y el desinstalador junto a setup.";
     CopyingPayload => "Copying application files", "מעתיק קבצי יישום", "Copiando archivos del programa";
     CreatingShortcuts => "Creating Windows shortcuts", "יוצר קיצורי דרך", "Creando accesos de Windows";
@@ -403,4 +440,14 @@ mod tests {
         assert_ne!(dark.title, light.title);
         assert_ne!(dark.footer, light.footer);
     }
+}
+
+#[cfg(test)]
+#[test]
+fn hebrew_visual_order_preserves_latin_tokens() {
+    let text = visual_rtl("התקנה");
+    assert_eq!(text, "הנקתה");
+    let mixed = visual_rtl("הפעל Python עכשיו");
+    assert!(mixed.contains("Python"));
+    assert!(visual_rtl("עברית (RTL)").contains("(RTL)"));
 }

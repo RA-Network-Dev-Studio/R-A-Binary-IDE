@@ -28,7 +28,7 @@ impl Render for ExplorerPane {
         }
         let language = state.language;
         let rtl = language.is_rtl();
-        let t = move |key| i18n::text(language, key);
+        let t = move |key| i18n::display_text(language, key);
         let name = state.workspace.name.clone();
         let active = state.workspace.active.clone();
         let nodes: Vec<(String, bool)> = state

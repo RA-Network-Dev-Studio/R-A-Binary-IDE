@@ -205,8 +205,31 @@ impl Setup {
             cx.stop_propagation();
         }
     }
+    fn browse(&mut self, cx: &mut Context<Self>) {
+        if self.busy || self.result.as_ref().is_some_and(Result::is_ok) { return; }
+        let selected = cx.prompt_for_paths(gpui::PathPromptOptions {
+            files: false, directories: true, multiple: false,
+            prompt: Some(self.t(TextKey::InstallDirectory).into()),
+        });
+        cx.spawn(async move |view, cx| {
+            if let Ok(Ok(Some(paths))) = selected.await {
+                if let Some(path) = paths.first() {
+                    let path = if path.read_dir().ok().is_some_and(|mut entries| entries.next().is_some())
+                        && !release::is_managed_install(path) {
+                        path.join("R&A Binary IDE")
+                    } else { path.clone() };
+                    let _ = view.update(cx, |view, cx| {
+                        view.target = path.to_string_lossy().into_owned();
+                        view.result = None;
+                        view.editing = false;
+                        cx.notify();
+                    });
+                }
+            }
+        }).detach();
+    }
     fn t(&self, key: TextKey) -> &'static str {
-        i18n::text(self.language, key)
+        i18n::display_text(self.language, key)
     }
     fn welcome(&self) -> Div {
         card()
@@ -406,6 +429,10 @@ impl Setup {
                         }),
                     ),
             )
+            .when(!self.busy && !complete, |panel| panel.child(
+                button("browse-install-directory", self.t(TextKey::BrowseFolder), theme::ACCENT_CYAN, false)
+                    .on_click(cx.listener(|view, _, _, cx| view.browse(cx)))
+            ))
             .child(release_ui::progress_bar(fraction, theme::ACCENT_EMERALD))
             .child(
                 dir_row(self.language.is_rtl())
@@ -467,21 +494,6 @@ impl Setup {
                         .on_click(|_, _, cx| cx.quit()),
                     ),
             );
-        } else if !self.busy {
-            panel = panel.child(
-                dir_row(self.language.is_rtl()).child(
-                    button(
-                        "install-start",
-                        self.t(TextKey::InstallPage),
-                        theme::ACCENT_EMERALD,
-                        true,
-                    )
-                    .on_click(cx.listener(|view, _, _, cx| {
-                        view.start(cx);
-                        cx.notify();
-                    })),
-                ),
-            );
         }
         panel
     }
@@ -522,12 +534,12 @@ impl Render for Setup {
                 self.language,
                 self.busy,
                 cx.listener(|_, _, window, cx| {
-                    theme::set_mode(theme::mode().toggled());
+                    if let Some(mode) = ra_binary_ide::ui::window_chrome::theme_choice(theme::mode()) { theme::set_mode(mode); }
                     window.refresh();
                     cx.notify();
                 }),
                 cx.listener(|view, _, _, cx| {
-                    view.language = view.language.next();
+                    if let Some(language) = ra_binary_ide::ui::window_chrome::language_choice(view.language) { view.language = language; }
                     cx.notify();
                 }),
             ))
@@ -559,6 +571,10 @@ impl Render for Setup {
                                     },
                                 )),
                             )
+                            .when(self.page == Page::Install && !self.busy && !self.result.as_ref().is_some_and(Result::is_ok), |row| {
+                                row.child(button("install-start", self.t(TextKey::InstallPage), theme::ACCENT_EMERALD, true)
+                                    .on_click(cx.listener(|view, _, _, cx| { view.start(cx); cx.notify(); })))
+                            })
                             .when(self.page != Page::Install, |row| {
                                 row.child(
                                     button(
@@ -582,5 +598,17 @@ impl Render for Setup {
 }
 
 fn main() {
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(name) = exe.file_name() {
+            if name.eq_ignore_ascii_case(release::IDE_EXE) {
+                ra_binary_ide::app::run();
+                return;
+            }
+            if name.eq_ignore_ascii_case(release::UNINSTALL_EXE) {
+                release::uninstall_ui::run();
+                return;
+            }
+        }
+    }
     release_ui::run_window("R&A Binary IDE Setup", 800., 680., Setup::new);
 }

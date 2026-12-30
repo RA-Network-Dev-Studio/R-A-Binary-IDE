@@ -25,7 +25,7 @@ pub fn render(state: &Entity<IdeState>, app: &IdeState) -> Div {
             .p_2()
             .gap_1()
             .child(rim())
-            .child(dir_row(app.is_rtl()).child(i18n::text(app.language, title)))
+            .child(dir_row(app.is_rtl()).child(i18n::display_text(app.language, title)))
             .children(body),
     )
 }
@@ -33,7 +33,7 @@ pub fn render(state: &Entity<IdeState>, app: &IdeState) -> Div {
 fn source_control(state: &Entity<IdeState>, app: &IdeState) -> Div {
     let language = app.language;
     let rtl = app.is_rtl();
-    let t = |key| i18n::text(language, key);
+    let t = |key| i18n::display_text(language, key);
     let changes = app.changed_ra_bins();
     let clean = changes.is_empty();
     let rows = changes.into_iter().map(|(kind, path)| {
@@ -116,7 +116,7 @@ fn source_control(state: &Entity<IdeState>, app: &IdeState) -> Div {
 fn extensions(state: &Entity<IdeState>, app: &IdeState) -> Stateful<Div> {
     let language = app.language;
     let rtl = app.is_rtl();
-    let t = |key| i18n::text(language, key);
+    let t = |key| i18n::display_text(language, key);
     let entry = |name, status, accent| {
         div()
             .flex()

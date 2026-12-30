@@ -1,5 +1,7 @@
 pub mod builder;
 pub mod sweeper;
+#[cfg(not(test))]
+pub mod uninstall_ui;
 
 use serde::{Deserialize, Serialize};
 use std::{
@@ -373,15 +375,18 @@ fn write_payload(
         !same_path(source, directory),
         "Choose a directory different from the release package"
     );
-    // The published three-executable suite carries the IDE payload in the
-    // portable executable. Existing four-binary source builds remain supported.
-    let ide = if source.join(IDE_EXE).is_file() {
-        source.join(IDE_EXE)
-    } else {
-        source.join(PORTABLE_EXE)
-    };
-    anyhow::ensure!(ide.is_file(), "Missing {PORTABLE_EXE} beside setup.");
-    anyhow::ensure!(source.join(UNINSTALL_EXE).is_file(), "Missing {UNINSTALL_EXE} beside setup.");
+    // The setup executable can install itself under the IDE and uninstaller
+    // names. Adjacent standalone binaries are preferred when available.
+    let setup = source.join("ra-binary-ide-setup.exe");
+    let own_setup = env::current_exe().ok().filter(|exe| {
+        exe.parent().is_some_and(|parent| same_path(parent, source))
+    }).unwrap_or(setup);
+    let ide = [source.join(IDE_EXE), source.join(PORTABLE_EXE), own_setup.clone()]
+        .into_iter().find(|path| path.is_file())
+        .ok_or_else(|| anyhow::anyhow!("No IDE installation payload found."))?;
+    let uninstall = [source.join(UNINSTALL_EXE), own_setup]
+        .into_iter().find(|path| path.is_file())
+        .ok_or_else(|| anyhow::anyhow!("No uninstallation payload found."))?;
     fs::create_dir_all(directory)?;
     // Mark the validated dedicated directory first, so interrupted copies can
     // be retried safely without treating the partially installed files as foreign.
@@ -392,7 +397,7 @@ fn write_payload(
     };
     let manifest_bytes = serde_json::to_vec_pretty(&manifest)?;
     crate::auth::write_local_file(directory, MANIFEST, &manifest_bytes)?;
-    for (name, payload) in [(IDE_EXE, ide), (UNINSTALL_EXE, source.join(UNINSTALL_EXE))] {
+    for (name, payload) in [(IDE_EXE, ide), (UNINSTALL_EXE, uninstall)] {
         let bytes = crate::security::read_bounded(&payload, 128 * 1024 * 1024)?;
         crate::auth::write_local_file(directory, name, &bytes)?;
         progress(name);
@@ -514,6 +519,12 @@ mod tests {
         write_payload(&source, &target, |_| {}).unwrap();
         assert_eq!(fs::read(target.join(IDE_EXE)).unwrap(), b"portable-v3");
         assert!(!portable_mode(&target.join(IDE_EXE), None));
+        fs::remove_file(source.join(PORTABLE_EXE)).unwrap();
+        fs::remove_file(source.join(UNINSTALL_EXE)).unwrap();
+        fs::write(source.join("ra-binary-ide-setup.exe"), b"standalone-setup").unwrap();
+        write_payload(&source, &target, |_| {}).unwrap();
+        assert_eq!(fs::read(target.join(IDE_EXE)).unwrap(), b"standalone-setup");
+        assert_eq!(fs::read(target.join(UNINSTALL_EXE)).unwrap(), b"standalone-setup");
         fs::remove_dir_all(root).unwrap();
     }
 

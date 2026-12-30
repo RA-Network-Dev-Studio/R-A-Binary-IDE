@@ -247,7 +247,7 @@ impl EditorPane {
 
         match status {
             LineStatus::IncompleteByte { missing_bits } => column.child(badge(
-                format!("-{missing_bits} {}", i18n::text(language, TextKey::Bit)),
+                format!("-{missing_bits} {}", i18n::display_text(language, TextKey::Bit)),
                 theme::ACCENT_AMBER,
             )),
             LineStatus::Empty | LineStatus::Complete => column,
@@ -395,7 +395,7 @@ fn hex_column(parsed: &ParsedLine, language: Language, width: f32) -> Div {
         LineStatus::IncompleteByte { missing_bits } => column.flex().child(badge(
             format!(
                 "{}: {missing_bits}",
-                i18n::text(language, TextKey::MissingBits)
+                i18n::display_text(language, TextKey::MissingBits)
             ),
             theme::ACCENT_AMBER,
         )),
@@ -429,7 +429,7 @@ fn status_bar(
     language: Language,
 ) -> Div {
     let rtl = language.is_rtl();
-    let t = |key| i18n::text(language, key);
+    let t = |key| i18n::display_text(language, key);
     let valid = parsed
         .iter()
         .filter(|line| line.status == LineStatus::Complete)
@@ -505,7 +505,7 @@ impl Render for EditorPane {
             (HEX_WIDTH, DISASM_WIDTH)
         };
         let rtl = language.is_rtl();
-        let t = |key| i18n::text(language, key);
+        let t = |key| i18n::display_text(language, key);
 
         let tab_bar = dir_row(rtl)
             .flex_none()

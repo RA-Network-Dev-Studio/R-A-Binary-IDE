@@ -26,3 +26,14 @@ The smoke test covered representative workflows across the 14 stages. Real OAuth
 The existing Cargo future-incompatibility advisory for proc-macro-error2 2.0.1 remains under the preserved lockfile.
 
 Final rebuild: 117 core + 15 red-team tests passed; locked all-targets check and release build succeeded. The rebuilt executable was launched again, displayed the corrected Stage 14 banner, and ran Hello Console to completion.
+
+## Windows UI polish and standalone setup
+
+- Embedded the R&A logo as Windows icon resource 1 in all four executables and confirmed Windows extracted an associated icon for each.
+- Verified titlebar dragging on the setup window by observing its position move 140 pixels horizontally and 73 vertically.
+- Verified the new in-window IDE theme/language menus switch Neon Midnight/Frosted Ice and English, Hebrew, and Spanish directly.
+- Verified Hebrew labels use visual bidi ordering and retain Latin terms and mirrored parentheses.
+- Opened the standalone setup wizard and its native folder dialog, and verified the Install button appears in the bottom navigation. The real installation and registry changes were not triggered in this UI test.
+- Ran the existing isolated installer payload test with only the setup executable present. Also launched a disposable copy of setup named ra-binary-ide.exe and confirmed the standard IDE window appeared; a copy named uninstall.exe returned exit 2 for a harmless invalid-argument test, confirming dispatch.
+- Rebuilt and passed 118 core tests plus 15 red-team tests. The existing dependency advisory remains; the existing locked unicode-bidi version was made a direct dependency to support the rendering correction.
+- Replaced the gallery captures with the updated titlebar, and added setup and menu screenshots. Local filesystem paths are obscured.

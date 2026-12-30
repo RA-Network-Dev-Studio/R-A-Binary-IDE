@@ -278,6 +278,7 @@ pub struct IdeState {
     pub release_build: ReleaseBuild,
     pub danger_confirmation: Option<DangerAction>,
     pub file_menu_open: bool,
+    pub chrome_menu: Option<bool>, // true: language, false: theme
     pub settings_open: bool,
     pub settings_tab: SettingsTab,
     pub side_drawer: SideDrawer,
@@ -375,6 +376,7 @@ impl IdeState {
             release_build: ReleaseBuild::default(),
             danger_confirmation: None,
             file_menu_open: false,
+            chrome_menu: None,
             settings_open: false,
             settings_tab: SettingsTab::Settings,
             side_drawer: SideDrawer::None,
@@ -1190,6 +1192,9 @@ impl IdeState {
 
     /// Esc closes one layer, the topmost first.
     pub fn escape(&mut self) {
+        if self.chrome_menu.take().is_some() {
+            return;
+        }
         if self.file_menu_open {
             self.file_menu_open = false;
         } else if self.settings_open {
@@ -1209,7 +1214,13 @@ impl IdeState {
 
     // ----- menus, modal and side drawers -----
 
+    pub fn toggle_chrome_menu(&mut self, language: bool) {
+        self.chrome_menu = if self.chrome_menu == Some(language) { None } else { Some(language) };
+        self.file_menu_open = false;
+    }
+
     pub fn toggle_file_menu(&mut self) {
+        self.chrome_menu = None;
         self.file_menu_open = !self.file_menu_open;
     }
 

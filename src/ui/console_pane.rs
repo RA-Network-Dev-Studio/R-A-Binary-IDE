@@ -165,7 +165,7 @@ impl Render for ConsolePane {
         let typed = state.input.text().to_string();
         let language = state.language;
         let rtl = language.is_rtl();
-        let t = |key| crate::i18n::text(language, key);
+        let t = |key| crate::i18n::display_text(language, key);
         // The program's prompt is unfinished, so typing continues on its line.
         let inline = accepting && state.terminal.is_open();
         let lines: Vec<Vec<StyledSegment>> = match tab {

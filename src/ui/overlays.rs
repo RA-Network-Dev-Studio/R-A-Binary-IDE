@@ -68,7 +68,7 @@ pub fn file_menu(state: &Entity<IdeState>, app: &IdeState) -> Stateful<Div> {
         ),
     ];
     let items = entries.into_iter().map(|(id, key, action)| {
-        button(id, i18n::text(language, key), theme::ACCENT_CYAN, false).on_click(on_state_click(
+        button(id, i18n::display_text(language, key), theme::ACCENT_CYAN, false).on_click(on_state_click(
             state,
             move |s| {
                 s.close_file_menu();
@@ -108,7 +108,7 @@ pub fn file_menu(state: &Entity<IdeState>, app: &IdeState) -> Stateful<Div> {
 pub fn settings_modal(state: &Entity<IdeState>, app: &IdeState) -> Div {
     let language = app.language;
     let rtl = app.is_rtl();
-    let t = |key| i18n::text(language, key);
+    let t = |key| i18n::display_text(language, key);
     let tabs = [
         ("tab-account", TextKey::Account, SettingsTab::Account),
         ("tab-settings", TextKey::Settings, SettingsTab::Settings),
@@ -307,7 +307,7 @@ fn general_page(state: &Entity<IdeState>, app: &IdeState) -> Div {
     .map(|(id, language)| {
         button(
             id,
-            language.label(),
+            language.display_label(),
             theme::ACCENT_CYAN,
             app.language == language,
         )

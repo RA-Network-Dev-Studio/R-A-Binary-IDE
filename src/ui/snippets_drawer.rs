@@ -27,7 +27,7 @@ impl Render for SnippetsDrawer {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let language = self.state.read(cx).language;
         let rtl = language.is_rtl();
-        let t = move |key| i18n::text(language, key);
+        let t = move |key| i18n::display_text(language, key);
         let header = dir_row(rtl)
             .flex_none()
             .items_center()

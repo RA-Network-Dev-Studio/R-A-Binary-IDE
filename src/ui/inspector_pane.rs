@@ -236,7 +236,7 @@ impl Render for InspectorPane {
         let language = state.language;
         let rtl = language.is_rtl();
         let compact = state.python_translator_open;
-        let t = |key| crate::i18n::text(language, key);
+        let t = |key| crate::i18n::display_text(language, key);
 
         let registers: Vec<Div> = REGISTER_ORDER
             .iter()

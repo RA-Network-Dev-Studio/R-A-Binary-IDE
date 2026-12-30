@@ -13,6 +13,7 @@ pub mod titlebar;
 pub mod toolbar;
 pub mod vram_window;
 pub mod workspace;
+pub mod window_chrome;
 
 use gpui::{
     div, prelude::*, px, AnyView, App, ClickEvent, Context, Div, ElementId, Entity, FontWeight,
