@@ -1,4 +1,4 @@
-# R&A Binary IDE (Stage 8)
+# R&A Binary IDE user guide
 
 A 64-bit binary code IDE built on GPUI: an interactive binary editor with live
 disassembly, running on a pure-Rust x86-64 emulator, with a snippet library and
@@ -12,15 +12,12 @@ cargo run
 rustc --edition 2021 --test core_tests.rs -o /tmp/core_tests && /tmp/core_tests
 ```
 
-## Stages
+## Features
 
-| Stage | Contents |
-| --- | --- |
-| 1-4 | Binary editor with live disassembly, x86-64 emulator, templates, breakpoints and time-travel debugger |
-| 5 | Interactive console: STDOUT, STDIN, ANSI colors |
-| 6 | Virtual GPU and VRAM display |
-| 7 | Snippet library, `.bin` / `.exe` export, save and load |
-| 8 | R&A branding, Liquid Glass themes, custom titlebar, English / Hebrew / Spanish |
+- Binary editor, live disassembly, x86-64 emulator, templates, breakpoints and time-travel debugging.
+- Interactive console, virtual GPU, and VRAM display.
+- Snippets, raw and native Windows exports, and encrypted projects.
+- Branded Liquid Glass themes and English, Hebrew and Spanish localization.
 
 The templates, selected from the Run menu, are Empty Binary, Hello Console,
 Counter Loop, Pixel Gradient and Interactive Echo.
@@ -192,7 +189,7 @@ step history.
 
 ## Verification status
 
-Stage 10 uses Cargo to run the core test harness and verify the GPUI application.
+Use Cargo to run the core test harness and verify the GPUI application.
 
 ```sh
 cargo check --all-targets
@@ -210,16 +207,16 @@ on each platform, and the layout at the 1180x700 minimum size.
 - Linux: a Vulkan driver and development packages for Wayland, X11,
   xkbcommon (including xkbcommon-x11), fontconfig, FreeType and OpenSSL.
 
-## Stage 9C: menus, drawers and standalone `.ra-bin`
+## menus, drawers and standalone `.ra-bin`
 
 - **File ▾** holds new file/folder, `.ra-bin` save/load (`exports/program.ra-bin`),
   encrypted project save/open, `.BIN` export and `.EXE` build.
 - **Git & GitHub** lists `.ra-bin` changes against an in-memory snapshot. It does
   not run Git or contact GitHub, and snapshots are lost on exit.
-- **Settings** and the account avatar open the three-page Stage 10 settings center.
+- **Settings** and the account avatar open the three-page settings center.
 - `Esc` closes one layer at a time, starting with the menu.
 
-## Stage 10: Settings center
+## Settings center
 
 - The Account page supports Google and GitHub browser sign-in and instant local demo
   profiles. The active profile is stored in `exports/account.session`; access tokens
@@ -237,7 +234,7 @@ on each platform, and the layout at the 1180x700 minimum size.
   The uninstall executable is supplied by the release builder.
 
 
-## Stage 11: Live Python Translator & AI Assistant
+## Live Python Translator & AI Assistant
 
 Open the docked translator from the View menu, Extensions drawer, or the
 customizable Ctrl+P shortcut. Instant Live uses the existing VM decoder, maps
@@ -264,7 +261,7 @@ line mapping. Generated AI code is displayed for review and copy.
 Windows curl.exe runs in a background worker using the existing dependency set.
 
 
-## Stage 12: Windows release suite
+## Windows release suite
 
 Build all four Windows executables from the existing locked dependency set:
 
@@ -297,7 +294,7 @@ executable and data, with no Windows registry cleanup. Installed and dedicated
 portable uninstall copies schedule self-removal on exit.
 
 
-## Stage 13: Native Windows syscall exports and release builder
+## Native Windows syscall exports and release builder
 
 Build .EXE generates a native 64-bit Windows console executable. Reachable
 Linux-style syscalls 0 (read), 1 (write), and 60 (exit) are rewritten into

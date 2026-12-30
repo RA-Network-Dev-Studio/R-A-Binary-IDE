@@ -1,8 +1,8 @@
-# R&A Binary IDE — Stage 14 security audit
+# Security audit
 
 ## Scope and methodology
 
-This local Windows audit covers Stages 1–14, including the binary editor, emulator, disassembler and debugger, virtual GPU and console, workspace and project serialization, encrypted formats, account and AI settings, external process launch, native PE exports, and release installer/portable/uninstaller tooling. It combines source review, boundary checks, regression tests and a dedicated offline adversarial integration suite. The threat model includes hostile binary programs, malformed local files, malicious input, endpoint and command injection, credential leakage through application logging, and accidental or attacker-selected cleanup paths.
+This local Windows audit covers the binary editor, emulator, disassembler and debugger, virtual GPU and console, workspace and project serialization, encrypted formats, account and AI settings, external process launch, native PE exports, and release installer/portable/uninstaller tooling. It combines source review, boundary checks, regression tests and a dedicated offline adversarial integration suite. The threat model includes hostile binary programs, malformed local files, malicious input, endpoint and command injection, credential leakage through application logging, and accidental or attacker-selected cleanup paths.
 
 ## Findings and hardening
 

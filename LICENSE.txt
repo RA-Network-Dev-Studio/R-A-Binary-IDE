@@ -1,5 +1,5 @@
 R&A SOFTWARE LICENSE & TERMS OF USE
-Version 1.0 — Stage 12
+Version 1.0
 
 1. License. R&A grants you a non-exclusive, personal license to install,
 copy for backup, and use R&A Binary IDE for lawful software development,

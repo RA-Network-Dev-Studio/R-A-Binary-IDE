@@ -10,8 +10,8 @@ A native Windows x86-64 binary development environment written in Rust and GPUI.
 ![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)
 ![Rust](https://img.shields.io/badge/Rust-stable-D56735)
 ![GPUI](https://img.shields.io/badge/GPUI-0.2.2-7167E8)
-![Final release](https://img.shields.io/badge/Stage-14-16A085)
-![Tests](https://img.shields.io/badge/Tests-133%20passed-2E8555)
+![Release](https://img.shields.io/badge/Release-v0.4.0-16A085)
+![Tests](https://img.shields.io/badge/Tests-134%20passed-2E8555)
 
 </div>
 
@@ -30,13 +30,13 @@ A native Windows x86-64 binary development environment written in Rust and GPUI.
 
 ## Quick start
 
-Download the Windows executables from [Final Release V2](https://github.com/RA-Network-Dev-Studio/R-A-Binary-IDE/releases/tag/v0.4.0-final-v2).
+Download the Windows executables from [Windows release](https://github.com/RA-Network-Dev-Studio/R-A-Binary-IDE/releases/tag/v0.4.0).
 
 | Download | Purpose |
 | --- | --- |
-| [ra-binary-ide-setup.exe](https://github.com/RA-Network-Dev-Studio/R-A-Binary-IDE/releases/download/v0.4.0-final-v2/ra-binary-ide-setup.exe) | Installation wizard |
-| [ra-binary-ide-portable.exe](https://github.com/RA-Network-Dev-Studio/R-A-Binary-IDE/releases/download/v0.4.0-final-v2/ra-binary-ide-portable.exe) | Standalone portable application |
-| [uninstall.exe](https://github.com/RA-Network-Dev-Studio/R-A-Binary-IDE/releases/download/v0.4.0-final-v2/uninstall.exe) | Scoped uninstaller |
+| [ra-binary-ide-setup.exe](https://github.com/RA-Network-Dev-Studio/R-A-Binary-IDE/releases/download/v0.4.0/ra-binary-ide-setup.exe) | Installation wizard |
+| [ra-binary-ide-portable.exe](https://github.com/RA-Network-Dev-Studio/R-A-Binary-IDE/releases/download/v0.4.0/ra-binary-ide-portable.exe) | Standalone portable application |
+| [uninstall.exe](https://github.com/RA-Network-Dev-Studio/R-A-Binary-IDE/releases/download/v0.4.0/uninstall.exe) | Scoped uninstaller |
 
 For a standard installation, download and run the self-contained setup executable. Choose the destination folder using the native folder picker. For portable use, run the portable executable directly; its data is stored beside it in RA-Portable-Data.
 
@@ -118,20 +118,20 @@ File → Build Release Suite (3 EXEs) builds the suite in a background worker an
 
 ## Security and verification
 
-Stage 14 adds bounded memory and input handling, strict archive path validation, authenticated project parsing, credential-safe logging, endpoint allowlisting and uninstall safeguards.
+Security safeguards include bounded memory and input handling, strict archive path validation, authenticated project parsing, credential-safe logging, endpoint allowlisting and uninstall safeguards.
 
-The Windows verification includes 118 core tests and 15 adversarial tests. See the [security audit](SECURITY_AUDIT.md) and [Windows smoke-test report](docs/WINDOWS_SMOKE_TEST.md) for the exact scope and limitations. The current locked dependency set emits an existing Cargo future-compatibility advisory.
+The Windows verification includes 119 core tests and 15 adversarial tests. See the [security audit](SECURITY_AUDIT.md) and [Windows smoke-test report](docs/WINDOWS_SMOKE_TEST.md) for the exact scope and limitations. The current locked dependency set emits an existing Cargo future-compatibility advisory.
 
 Native exports run under the Windows user security context. The legacy built-in project key is public; use a private password where supported for confidentiality. Keep credentials and runtime exports out of Git.
 
 ## Documentation
 
 - [Detailed user guide](docs/USER_GUIDE.md)
-- [Stage 14 security audit](SECURITY_AUDIT.md)
+- [Security audit](SECURITY_AUDIT.md)
 - [Windows smoke-test report](docs/WINDOWS_SMOKE_TEST.md)
 
 ## License
 
 R&A Binary IDE is distributed under the [R&A Software License & Terms of Use](LICENSE.txt). Third-party components remain subject to their applicable licenses.
 
-<p align="center"><strong>R&A Binary IDE · Final Release V2</strong></p>
+<p align="center"><strong>R&A Binary IDE</strong></p>

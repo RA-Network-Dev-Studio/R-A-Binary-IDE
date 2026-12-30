@@ -429,7 +429,7 @@ impl IdeState {
         };
         for line in [
             "R&A Binary IDE 64-Bit Environment :: x86-64 virtual machine shell",
-            "Stage 14: security-hardened emulator, native Windows exports, release suite and Python assistant ready.",
+            "Security-hardened emulator, native Windows exports, release suite and Python assistant ready.",
             "Click the editor and type 0 / 1, or pick a template.",
         ] {
             state.print(line);
@@ -2159,7 +2159,7 @@ mod project_tests {
 }
 
 #[cfg(test)]
-mod stage9c_tests {
+mod workspace_tests {
     use super::*;
 
     const MAIN: &str = "src/main.ra-bin";
@@ -2289,7 +2289,7 @@ mod stage9c_tests {
 }
 
 #[cfg(test)]
-mod stage10_tests {
+mod settings_tests {
     use super::*;
     #[test]
     fn shortcut_presets_cycle_without_collisions() {

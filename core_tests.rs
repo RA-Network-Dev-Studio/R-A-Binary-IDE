@@ -29,9 +29,9 @@ mod release;
 #[path = "src/security.rs"]
 mod security;
 
-/// Stage 7: snippets, the PE32+ builder and source files.
+/// Snippets, the PE32+ builder and source files.
 #[cfg(test)]
-mod stage7 {
+mod snippets_and_exports {
     use std::path::PathBuf;
 
     use crate::cpu::disassemble_line;
@@ -326,7 +326,7 @@ mod stage7 {
 }
 
 #[cfg(test)]
-mod stage13 {
+mod native_windows_exports {
     use crate::cpu::disassembler::{decode, Mnemonic, Operand};
     use crate::editor::templates;
     use crate::export::pe64::{self, translate_syscalls_for_windows};
