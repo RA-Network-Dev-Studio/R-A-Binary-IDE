@@ -15,7 +15,7 @@ A native Windows x86-64 binary development environment written in Rust and GPUI.
 
 </div>
 
-![Neon Midnight IDE running Hello Console](docs/screenshots/neon-midnight-hello.jpg)
+![Dark IDE running Hello Console](docs/screenshots/enterprise-dark.jpg)
 
 ## What you can do
 
@@ -25,7 +25,7 @@ A native Windows x86-64 binary development environment written in Rust and GPUI.
 - Assemble programs from built-in snippets and templates, organize files in the Explorer and save authenticated project archives.
 - Translate instructions into readable Python as you edit, or request optional AI refinement with Google AI Studio, Groq or local Ollama.
 - Export raw machine code and native Windows console executables with translated read, write and exit syscalls.
-- Customize the Liquid Glass theme, language, execution speed and keyboard shortcuts.
+- Customize dark/light appearance, optional glass transparency, language, execution speed and keyboard shortcuts.
 - Build the Windows installer, portable application and uninstaller directly from the IDE.
 
 ## Quick start
@@ -40,41 +40,21 @@ Download the Windows executables from [Final Release V2](https://github.com/RA-N
 
 For a standard installation, download and run the self-contained setup executable. Choose the destination folder using the native folder picker. For portable use, run the portable executable directly; its data is stored beside it in RA-Portable-Data.
 
-1. Cycle the template selector to **Hello Console**, then press **F5**.
+1. Open **Run → Hello Console**, then press **F5**.
 2. Try **Counter Loop** with a breakpoint, or **Pixel Gradient** to see the virtual GPU.
 3. Press **Ctrl+P** to open the live Python translator.
 
-The 42px transparent Liquid Glass titlebar places red, yellow and green window controls on the far left in every language. Drag the brand or empty titlebar space to move the window. Theme and language menus allow direct selection.
+The compact titlebar has four application menus: File, Run, View and Settings. Drag the brand or empty titlebar space to move the window. Settings offers dark/light appearance, glass transparency, and direct language selection.
 
 ## Screenshots
 
-| Live Python Translator | Virtual GPU |
+| Light workspace | Live Python translator |
 | --- | --- |
-| ![Live generated Python](docs/screenshots/live-python-translator.jpg) | ![Rendered pixel gradient](docs/screenshots/virtual-gpu-gradient.jpg) |
+| ![Light theme](docs/screenshots/enterprise-light.jpg) | ![Python translation](docs/screenshots/enterprise-translator.jpg) |
 
-| Time-travel debugger | Interactive console |
-| --- | --- |
-| ![Counter Loop breakpoint](docs/screenshots/breakpoint-debugger.jpg) | ![Interactive echo](docs/screenshots/interactive-echo.jpg) |
+![Settings with optional Glass transparency](docs/screenshots/enterprise-settings.jpg)
 
-| Frosted Ice — Hebrew RTL | Frosted Ice — Spanish LTR |
-| --- | --- |
-| ![Hebrew mirrored layout](docs/screenshots/frosted-ice-hebrew.jpg) | ![Spanish localized layout](docs/screenshots/frosted-ice-spanish.jpg) |
-
-| Settings Center | AI Assistant |
-| --- | --- |
-| ![Theme and shortcuts](docs/screenshots/settings-center.jpg) | ![Ollama provider controls](docs/screenshots/ai-assistant-ollama.jpg) |
-
-| Setup welcome | Installation folder picker |
-| --- | --- |
-| ![Setup with new traffic lights](docs/screenshots/setup-welcome.jpg) | ![Install page with folder chooser](docs/screenshots/setup-install.jpg) |
-
-| Theme menu | Language menu |
-| --- | --- |
-| ![Direct theme choices](docs/screenshots/theme-menu.jpg) | ![Direct language choices](docs/screenshots/language-menu.jpg) |
-
-More captures: [Account](docs/screenshots/account-center.jpg) · [Danger Zone](docs/screenshots/danger-zone.jpg) · [Snippets](docs/screenshots/snippet-library.jpg) · [Release Suite](docs/screenshots/release-suite-builder.jpg).
-
-Screenshots show Windows test workspaces across the final release development. Local filesystem paths have been obscured for publication.
+The screenshots show the redesigned Windows interface. Glass transparency can be switched on or off in Settings.
 
 ## Default keyboard shortcuts
 

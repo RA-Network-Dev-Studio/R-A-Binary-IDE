@@ -40,23 +40,23 @@ impl Render for ActivityBar {
                     .p_1()
                     .gap_1()
                     .child(rim())
-                    .child(item("bar-explorer", "🗂", t(TextKey::Explorer), state.explorer_open && state.side_drawer == SideDrawer::None,
+                    .child(item("bar-explorer", "▤", t(TextKey::Explorer), state.explorer_open && state.side_drawer == SideDrawer::None,
                         IdeState::toggle_explorer))
-                    .child(item("bar-github", "⎇", t(TextKey::GitHub), state.side_drawer == SideDrawer::GitHub,
+                    .child(item("bar-github", "⑂", t(TextKey::GitHub), state.side_drawer == SideDrawer::GitHub,
                         |s| s.toggle_side_drawer(SideDrawer::GitHub)))
                     .child(item("bar-extensions", "⊞", t(TextKey::Extensions),
                         state.side_drawer == SideDrawer::Extensions,
                         |s| s.toggle_side_drawer(SideDrawer::Extensions)))
-                    .child(item("bar-snippets", "🧩", t(TextKey::Snippets), state.snippets_open,
+                    .child(item("bar-snippets", "≡", t(TextKey::Snippets), state.snippets_open,
                         IdeState::toggle_snippets))
-                    .child(item("bar-vram", "🖥", "VRAM", state.vram_window_open,
+                    .child(item("bar-vram", "▣", "VRAM", state.vram_window_open,
                         IdeState::toggle_vram))
-                    .child(item("bar-debugger", "🐞", t(TextKey::Debugger), state.inspector_open,
+                    .child(item("bar-debugger", "◇", t(TextKey::Debugger), state.inspector_open,
                         |s| s.inspector_open = !s.inspector_open))
                     // The empty area below the icons.
                     .child(div().id("bar-empty").flex_1().w_full().cursor_pointer()
                         .on_click(on_state_click(&self.state, IdeState::toggle_activity_bar)))
-                    .child(item("bar-settings", "⚙", t(TextKey::Settings), state.settings_open,
+                    .child(item("bar-settings", "⚙︎", t(TextKey::Settings), state.settings_open,
                         IdeState::toggle_settings)),
             )
     }

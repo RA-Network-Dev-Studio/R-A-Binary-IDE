@@ -5,7 +5,7 @@ use crate::i18n::{self, TextKey};
 use crate::project::crypto_format::ProjectNode;
 use crate::state::IdeState;
 use crate::theme;
-use crate::ui::{badge, button, card, dir_row, hint, on_state_click, rim};
+use crate::ui::{button, card, dir_row, on_state_click, rim};
 
 pub struct ExplorerPane {
     state: Entity<IdeState>,
@@ -38,26 +38,10 @@ impl Render for ExplorerPane {
             .map(|(path, node)| (path.clone(), *node == ProjectNode::Folder))
             .collect();
 
-        let tool = |id: &'static str, label: &'static str, key, action: fn(&mut IdeState)| {
-            button(id, label, theme::ACCENT_CYAN, false)
-                .tooltip(hint(t(key)))
-                .on_click(on_state_click(&self.state, action))
-        };
-        let tools = dir_row(rtl)
-            .gap_1()
-            .child(tool("new-file", "+ .ra-bin", TextKey::NewRaBinFile,
-                IdeState::new_untitled_file))
-            .child(tool("new-folder", "+ 📁", TextKey::NewFolder,
-                IdeState::new_untitled_folder))
-            .child(tool("save-project", "💾", TextKey::SaveEncryptedProject,
-                IdeState::save_encrypted_project_to_disk))
-            .child(tool("open-project", "📂", TextKey::OpenEncryptedProject,
-                IdeState::load_encrypted_project_from_disk));
-
         let rows = nodes.into_iter().enumerate().map(|(index, (path, folder))| {
             let depth = path.matches('/').count() as f32;
             let label = path.rsplit('/').next().unwrap_or(&path).to_string();
-            let icon = if folder { "📁" } else { "📄" };
+            let icon = if folder { "▸" } else { "▤" };
             let selected = active.as_deref() == Some(path.as_str());
             let armed = self.pending_delete.as_deref() == Some(path.as_str());
             let open_path = path.clone();
@@ -66,14 +50,14 @@ impl Render for ExplorerPane {
                 .gap_1()
                 .pl(px(depth * 14.0))
                 .child(
-                    button(("node", index), format!("{icon} {label}"), theme::ACCENT_CYAN, selected)
+                    button(("node", index), format!("{icon} {label}"), theme::ACCENT_CYAN, selected).border_0().justify_start().flex_1().min_w_0()
                         .on_click(on_state_click(&self.state, move |s| {
                             s.open_workspace_node(&open_path)
                         })),
                 )
                 .child(div().flex_1())
                 .child(
-                    button(("delete", index), if armed { "✕?" } else { "✕" }, theme::ACCENT_ROSE, armed)
+                    button(("delete", index), if armed { "✕?" } else { "✕" }, theme::ACCENT_ROSE, armed).border_0()
                         .on_click(cx.listener(move |view, _, _, cx| {
                             if view.pending_delete.as_deref() == Some(path.as_str()) {
                                 view.pending_delete = None;
@@ -95,10 +79,8 @@ impl Render for ExplorerPane {
                 .p_2()
                 .gap_1()
                 .child(rim())
-                .child(dir_row(rtl).justify_between().child(t(TextKey::Explorer))
-                    .child(badge("ChaCha20", theme::ACCENT_CYAN)))
+                .child(dir_row(rtl).justify_between().child(div().font_weight(gpui::FontWeight::SEMIBOLD).child(t(TextKey::Explorer))))
                 .child(name)
-                .child(tools)
                 .child(div().id("tree").flex().flex_col().flex_1().min_h_0()
                     .overflow_y_scroll().gap_1().children(rows)),
         )

@@ -7,13 +7,13 @@ use gpui::{
 };
 
 use crate::i18n::{self, TextKey};
-use crate::state::{IdeState, ShortcutAction};
-use crate::theme::{self, rgb};
-use crate::ui::{badge, button, dir_row, hint, on_state_click};
+use crate::state::{IdeState, ShortcutAction, TopMenu, Template, SPEEDS, SideDrawer};
+use crate::theme;
+use crate::ui::{button, dir_row, on_state_click};
 
 pub const TRAFFIC_LIGHT_GUTTER: f32 = 64.0;
 /// Distance of the File button from the bar's starting edge, past the brand.
-pub const FILE_BUTTON_OFFSET: f32 = 248.0;
+pub const FILE_BUTTON_OFFSET: f32 = 184.0;
 
 /// Shared custom titlebar controls. Native macOS traffic lights occupy the
 /// same left-hand gutter; other platforms use GPUI click events.
@@ -55,208 +55,90 @@ pub fn traffic_lights(busy: bool) -> Div {
             .on_click(|_, window, _| window.zoom_window()))
 }
 
-fn actions(state: &Entity<IdeState>, rtl: bool, app: &IdeState) -> Div {
-    let language = app.language;
-    let t = |key| i18n::display_text(language, key);
-    let action = |id: &'static str, label: String, key, run: fn(&mut IdeState)| {
-        button(id, label, theme::ACCENT_CYAN, false)
-            .tooltip(hint(t(key)))
-            .on_click(on_state_click(state, run))
-    };
-    dir_row(rtl)
-        .flex_none()
-        .items_center()
-        .gap_1()
-        .child(
-            button(
-                "file-menu-button",
-                t(TextKey::FileMenu),
-                theme::ACCENT_VIOLET,
-                app.file_menu_open,
-            )
-            .on_click(on_state_click(state, IdeState::toggle_file_menu)),
-        )
-        .child(action(
-            "top-new",
-            "+ .ra-bin".into(),
-            TextKey::NewRaBinFile,
-            IdeState::new_untitled_file,
-        ))
-        .child(action(
-            "top-run",
-            format!("▶ {}", app.shortcuts.key(ShortcutAction::Run)),
-            TextKey::RunPause,
-            IdeState::toggle_run,
-        ))
-        .child(action(
-            "top-step",
-            format!("⏭ {}", app.shortcuts.key(ShortcutAction::Step)),
-            TextKey::StepForward,
-            IdeState::step,
-        ))
-        .child(action(
-            "top-back",
-            "⏮".into(),
-            TextKey::StepBack,
-            IdeState::step_back,
-        ))
-        .child(action(
-            "top-reset",
-            format!("↺ {}", app.shortcuts.key(ShortcutAction::Reset)),
-            TextKey::Reset,
-            IdeState::reset,
-        ))
-        .child(
-            button(
-                "top-python",
-                format!(
-                    "🐍 Python ({})",
-                    app.shortcuts.key(ShortcutAction::Translator)
-                ),
-                theme::ACCENT_VIOLET,
-                app.python_translator_open,
-            )
-            .tooltip(hint(t(TextKey::PythonTranslator)))
-            .on_click(on_state_click(state, IdeState::toggle_python_translator)),
-        )
-}
-
-/// The settings gear and the account avatar with its online dot.
-fn account(state: &Entity<IdeState>, rtl: bool, app: &IdeState) -> Div {
-    let language = app.language;
-    let user = app.account.connected_user.as_ref();
-    let accent = user.map_or(theme::ACCENT_CYAN, |u| u.avatar_accent_color);
-    let initials = user.map_or("RA", |u| u.avatar_initials.as_str()).to_owned();
-    let tooltip = user.map_or_else(
-        || i18n::display_text(language, TextKey::NotConnected).to_owned(),
-        |u| format!("{} · {}", u.display_name, u.provider.name()),
-    );
-    let avatar = div()
-        .id("avatar")
-        .relative()
-        .flex()
-        .flex_none()
-        .items_center()
-        .justify_center()
-        .size(px(28.0))
-        .rounded_full()
-        .border_1()
-        .border_color(theme::alpha(accent, 0xCC))
-        .bg(theme::alpha(accent, 0x14))
-        .text_xs()
-        .font_weight(FontWeight::BOLD)
-        .cursor_pointer()
-        .child(initials)
-        .when_some(user, |avatar, user| {
-            avatar.child(
-                div()
-                    .absolute()
-                    .bottom_0()
-                    .right(px(-7.0))
-                    .px_1()
-                    .rounded_full()
-                    .bg(rgb(theme::ACCENT_EMERALD))
-                    .text_color(gpui::rgb(0x10231B))
-                    .text_xs()
-                    .child(user.provider.badge()),
-            )
-        })
-        .tooltip(hint(tooltip))
-        .on_click(on_state_click(state, IdeState::open_account));
-    dir_row(rtl)
-        .flex_none()
-        .items_center()
-        .gap_2()
-        .child(
-            button("settings-gear", "⚙", theme::ACCENT_CYAN, app.settings_open)
-                .tooltip(hint(i18n::display_text(language, TextKey::Settings)))
-                .on_click(on_state_click(state, IdeState::toggle_settings)),
-        )
-        .child(avatar)
-}
-
 pub fn render(state: &Entity<IdeState>, app: &IdeState, _window: &Window) -> Div {
     let rtl = app.is_rtl();
-    let language = app.language.display_label();
+    let t = |key| i18n::display_text(app.language, key);
     let brand = dir_row(rtl)
-        .flex_none()
-        .items_center()
-        .gap_2()
-        .child(img(theme::mark_image()).size(px(32.0)))
-        .child(
-            div()
-                .font_weight(FontWeight::BOLD)
-                .whitespace_nowrap()
-                .child("R&A Binary IDE"),
-        )
+        .flex_none().w(px(176.0)).items_center().gap_2()
+        .child(img(theme::mark_image()).size(px(26.0)))
+        .child(div().font_weight(FontWeight::SEMIBOLD).whitespace_nowrap().child("R&A Binary IDE"))
         .on_mouse_down(MouseButton::Left, |_, window, cx| {
             crate::ui::window_chrome::begin_move(window);
             cx.stop_propagation();
-        })
-        .child(badge("x86-64", theme::ACCENT_CYAN))
-        .when(app.portable_mode, |brand| {
-            brand.child(badge("PORTABLE", theme::ACCENT_EMERALD))
         });
-
-    let drag = crate::ui::window_chrome::drag_region();
-    let switchers = dir_row(rtl)
-        .flex_none()
-        .items_center()
-        .gap_2()
-        .child(
-            button("theme", format!("{} ▾", theme::mode().label()), theme::ACCENT_VIOLET, false)
-                .on_click(on_state_click(state, |s| s.toggle_chrome_menu(false))),
-        )
-        .child(
-            button("language", format!("{language} ▾"), theme::ACCENT_CYAN, false)
-                .on_click(on_state_click(state, |s| s.toggle_chrome_menu(true))),
-        )
-        .child(account(state, rtl, app));
-
-    div()
-        .flex()
-        .flex_none()
-        .items_center()
-        .w_full()
-        .h(px(theme::TITLEBAR_HEIGHT))
-        .px_3()
-        .gap_2()
-        .bg(rgba(0x00000000))
+    let menu_button = |id, label: &str, active, action: fn(&mut IdeState)| {
+        button(id, label.to_owned(), theme::ACCENT_BLUE, active)
+            .w(px(82.0)).border_0()
+            .on_click(on_state_click(state, action))
+    };
+    let menus = dir_row(rtl).flex_none().items_center().gap_1()
+        .child(menu_button("file", t(TextKey::FileMenu), app.file_menu_open, IdeState::toggle_file_menu))
+        .child(menu_button("run-menu", t(TextKey::MenuRun), app.chrome_menu == Some(TopMenu::Run),
+            |s| s.toggle_chrome_menu(TopMenu::Run)))
+        .child(menu_button("view-menu", t(TextKey::MenuView), app.chrome_menu == Some(TopMenu::View),
+            |s| s.toggle_chrome_menu(TopMenu::View)))
+        .child(menu_button("settings-menu", t(TextKey::Settings), app.settings_open,
+            |s| { s.chrome_menu = None; s.toggle_settings(); }));
+    div().flex().flex_none().items_center().w_full().h(px(theme::TITLEBAR_HEIGHT))
+        .px_3().gap_2().bg(theme::rgb(theme::BG_PRIMARY))
+        .border_b_1().border_color(theme::border())
         .child(traffic_lights(false))
-        .child(
-            dir_row(rtl)
-                .flex_1()
-                .min_w_0()
-                .h_full()
-                .items_center()
-                .gap_2()
-                .child(brand)
-                .child(actions(state, rtl, app))
-                .child(drag)
-                .child(switchers),
-        )
+        .child(dir_row(rtl).flex_1().min_w_0().h_full().items_center().gap_2()
+            .child(brand).child(menus).child(crate::ui::window_chrome::drag_region()))
 }
 
-/// The IDE uses an in-window popup so its live execution timer cannot reenter a
-/// native modal message loop. Choices and dismissal use the normal GPUI state.
 pub fn menu(state: &Entity<IdeState>, app: &IdeState) -> Option<Div> {
-    let language = app.chrome_menu?;
+    let selection = app.chrome_menu?;
     let rtl = app.is_rtl();
+    let t = |key| i18n::display_text(app.language, key);
+    let item = |id, key, action: fn(&mut IdeState)| {
+        button(id, t(key), theme::ACCENT_BLUE, false).justify_start()
+            .on_click(on_state_click(state, move |s| { s.chrome_menu = None; action(s); }))
+    };
+    let shortcut = |key, action| format!("{}    {}", t(key), app.shortcuts.key(action));
+    let command = |id, label: String, action: fn(&mut IdeState)| {
+        button(id, label, theme::ACCENT_BLUE, false).justify_start()
+            .on_click(on_state_click(state, move |s| { s.chrome_menu = None; action(s); }))
+    };
+    let section = |label: &str| div().px_2().pt_2().text_xs().text_color(theme::rgb(theme::TEXT_MUTED)).child(label.to_owned());
     let mut panel = div().id("chrome-menu").absolute().top(px(theme::TITLEBAR_HEIGHT))
-        .w(px(200.0)).p_2().gap_1().flex().flex_col()
-        .rounded(px(12.0)).border_1().border_color(theme::glass_border())
-        .bg(theme::alpha(theme::BG_PRIMARY, 0xFA)).occlude();
-    let inset = if language { 74.0 } else { 186.0 };
-    panel = if rtl { panel.left(px(inset)) } else { panel.right(px(inset)) };
-    if language {
-        for (index, choice) in i18n::Language::ALL.into_iter().enumerate() {
-            panel = panel.child(button(("chrome-language", index), choice.display_label(), theme::ACCENT_CYAN, app.language == choice)
-                .on_click(on_state_click(state, move |s| { s.set_language(choice); s.chrome_menu = None; })));
+        .w(px(274.0)).max_h(px(620.0)).overflow_y_scroll().p_2().gap_1().flex().flex_col()
+        .rounded(px(5.0)).border_1().border_color(theme::border())
+        .bg(theme::rgb(theme::BG_SECONDARY)).occlude();
+    let offset = 12.0 + FILE_BUTTON_OFFSET + if rtl { 0.0 } else { TRAFFIC_LIGHT_GUTTER }
+        + if selection == TopMenu::Run { 86.0 } else { 172.0 };
+    panel = if rtl { panel.right(px(offset)) } else { panel.left(px(offset)) };
+    match selection {
+        TopMenu::Run => {
+            panel = panel
+                .child(command("menu-run", shortcut(TextKey::Run, ShortcutAction::Run), IdeState::run))
+                .child(item("menu-pause", TextKey::Pause, IdeState::pause))
+                .child(command("menu-step", shortcut(TextKey::StepForward, ShortcutAction::Step), IdeState::step))
+                .child(command("menu-back", shortcut(TextKey::StepBack, ShortcutAction::Back), IdeState::step_back))
+                .child(command("menu-breakpoint", shortcut(TextKey::ToggleBreakpoint, ShortcutAction::Breakpoint), IdeState::toggle_breakpoint_at_cursor))
+                .child(command("menu-reset", shortcut(TextKey::Reset, ShortcutAction::Reset), IdeState::reset))
+                .child(section(t(TextKey::Templates)));
+            for (index, template) in [Template::EmptyBinary, Template::HelloConsole, Template::CounterLoop, Template::PixelGradient, Template::InteractiveEcho].into_iter().enumerate() {
+                panel = panel.child(button(("template", index), t(template.text_key()), theme::ACCENT_BLUE, app.selected_template == template).justify_start()
+                    .on_click(on_state_click(state, move |s| { s.chrome_menu = None; s.load_template(template); })));
+            }
+            panel = panel.child(section(t(TextKey::DefaultSpeed))).child(dir_row(rtl).gap_1().children(
+                SPEEDS.into_iter().map(|(label, speed)| button(("run-speed", speed as usize), label, theme::ACCENT_BLUE, app.execution_speed_ms == speed)
+                    .on_click(on_state_click(state, move |s| { s.chrome_menu = None; s.set_speed(speed); })))));
         }
-    } else {
-        for (index, choice) in [theme::ThemeMode::NeonMidnightDark, theme::ThemeMode::FrostedIceLight].into_iter().enumerate() {
-            panel = panel.child(button(("chrome-theme", index), choice.label(), theme::ACCENT_VIOLET, app.theme_mode == choice)
-                .on_click(on_state_click(state, move |s| { s.set_theme(choice); s.chrome_menu = None; })));
+        TopMenu::View => {
+            panel = panel
+                .child(item("view-explorer", TextKey::Explorer, IdeState::toggle_explorer))
+                .child(item("view-debugger", TextKey::Debugger, |s| s.inspector_open = !s.inspector_open))
+                .child(item("view-snippets", TextKey::Snippets, IdeState::toggle_snippets))
+                .child(item("view-python", TextKey::PythonTranslator, IdeState::toggle_python_translator))
+                .child(item("view-github", TextKey::GitHub, |s| s.toggle_side_drawer(SideDrawer::GitHub)))
+                .child(item("view-extensions", TextKey::Extensions, |s| s.toggle_side_drawer(SideDrawer::Extensions)))
+                .child(button("view-vram", "VRAM", theme::ACCENT_BLUE, app.vram_window_open).justify_start()
+                    .on_click(on_state_click(state, |s| { s.chrome_menu = None; s.toggle_vram(); })))
+                .child(item("view-console", TextKey::TerminalOutput, IdeState::toggle_console_expanded))
+                .child(button("view-account", app.account.connected_user.as_ref().map_or_else(|| t(TextKey::Account).to_owned(), |u| format!("{} · {}", t(TextKey::Account), u.display_name)), theme::ACCENT_BLUE, false).justify_start()
+                    .on_click(on_state_click(state, |s| { s.chrome_menu = None; s.open_account(); })));
         }
     }
     Some(div().absolute().top_0().bottom_0().left_0().right_0().child(div().id("chrome-menu-backdrop").size_full()

@@ -258,11 +258,16 @@ pub fn resolve_uninstaller(executable: &Path, exports: &Path) -> Option<PathBuf>
 
 #[derive(serde::Serialize, serde::Deserialize)]
 struct SettingsFile {
+    #[serde(default)]
+    glass: bool,
     language: usize,
     light: bool,
     speed: u64,
     shortcuts: ShortcutMap,
 }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TopMenu { Run, View }
 
 pub struct IdeState {
     pub account: AccountManager,
@@ -270,6 +275,7 @@ pub struct IdeState {
     pub danger_status: Option<String>,
     pub shortcuts: ShortcutMap,
     pub theme_mode: ThemeMode,
+    pub glass_enabled: bool,
     pub default_speed: u64,
     pub python_translator_open: bool,
     pub ai_config: AiConfig,
@@ -278,7 +284,7 @@ pub struct IdeState {
     pub release_build: ReleaseBuild,
     pub danger_confirmation: Option<DangerAction>,
     pub file_menu_open: bool,
-    pub chrome_menu: Option<bool>, // true: language, false: theme
+    pub chrome_menu: Option<TopMenu>,
     pub settings_open: bool,
     pub settings_tab: SettingsTab,
     pub side_drawer: SideDrawer,
@@ -368,6 +374,7 @@ impl IdeState {
             danger_status: None,
             shortcuts: ShortcutMap::default(),
             theme_mode: ThemeMode::NeonMidnightDark,
+            glass_enabled: false,
             default_speed: SPEEDS[0].1,
             python_translator_open: false,
             ai_config: AiConfig::restore(&dir),
@@ -452,6 +459,7 @@ impl IdeState {
             match serde_json::from_slice::<SettingsFile>(&bytes) {
                 Ok(cfg) => {
                     self.language = Language::ALL.get(cfg.language).copied().unwrap_or_default();
+                    self.glass_enabled = cfg.glass;
                     self.theme_mode = if cfg.light {
                         ThemeMode::FrostedIceLight
                     } else {
@@ -469,6 +477,7 @@ impl IdeState {
     }
     fn persist_settings(&mut self) {
         let cfg = SettingsFile {
+            glass: self.glass_enabled,
             language: self.language as usize,
             light: self.theme_mode == ThemeMode::FrostedIceLight,
             speed: self.default_speed,
@@ -487,6 +496,10 @@ impl IdeState {
     }
     pub fn set_language(&mut self, language: Language) {
         self.language = language;
+        self.persist_settings();
+    }
+    pub fn toggle_glass(&mut self) {
+        self.glass_enabled = !self.glass_enabled;
         self.persist_settings();
     }
     pub fn set_theme(&mut self, theme: ThemeMode) {
@@ -1214,8 +1227,8 @@ impl IdeState {
 
     // ----- menus, modal and side drawers -----
 
-    pub fn toggle_chrome_menu(&mut self, language: bool) {
-        self.chrome_menu = if self.chrome_menu == Some(language) { None } else { Some(language) };
+    pub fn toggle_chrome_menu(&mut self, menu: TopMenu) {
+        self.chrome_menu = if self.chrome_menu == Some(menu) { None } else { Some(menu) };
         self.file_menu_open = false;
     }
 
@@ -2309,12 +2322,14 @@ mod stage10_tests {
         let dir = s.export_dir.clone();
         s.set_language(Language::Hebrew);
         s.set_theme(ThemeMode::FrostedIceLight);
+        s.toggle_glass();
         s.set_default_speed(50);
         s.cycle_shortcut(ShortcutAction::Run);
         assert_eq!(s.shortcuts.key(ShortcutAction::Run), "F6");
         s = IdeState::with_export_dir(dir.clone());
         assert_eq!(s.language, Language::Hebrew);
         assert_eq!(s.theme_mode, ThemeMode::FrostedIceLight);
+        assert!(s.glass_enabled);
         assert_eq!(s.execution_speed_ms, 50);
         assert_eq!(s.shortcuts.action("F6"), Some(ShortcutAction::Run));
         s.demo_sign_in(AuthProvider::Google);

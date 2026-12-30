@@ -37,3 +37,7 @@ Final rebuild: 117 core + 15 red-team tests passed; locked all-targets check and
 - Ran the existing isolated installer payload test with only the setup executable present. Also launched a disposable copy of setup named ra-binary-ide.exe and confirmed the standard IDE window appeared; a copy named uninstall.exe returned exit 2 for a harmless invalid-argument test, confirming dispatch.
 - Rebuilt and passed 118 core tests plus 15 red-team tests. The existing dependency advisory remains; the existing locked unicode-bidi version was made a direct dependency to support the rendering correction.
 - Replaced the gallery captures with the updated titlebar, and added setup and menu screenshots. Local filesystem paths are obscured.
+
+## Enterprise interface refresh
+
+Verified the rebuilt Windows desktop executable shows exactly four application menus, no additional top toolbar, and a bottom status line. Loaded Hello Console through Run and executed it using F5; it printed HELLO and halted at step 8. Opened the appearance page and switched Glass on and off, selected Light, and opened the live Python translator via View. The File menu exposes project, raw binary and release-build commands including the legacy workspace save/load commands. The locked verification again passed 118 core and 15 adversarial tests; no application-level warnings or errors, with the pre-existing Cargo dependency advisory.

@@ -233,7 +233,7 @@ texts! {
     OAuthFailed => "Sign-in failed. See System Logs.", "ההתחברות נכשלה. ראו יומן מערכת.", "Error de sesión. Consulte el registro.";
     OAuthPending => "Waiting for browser sign-in…", "ממתין להתחברות בדפדפן…", "Esperando acceso en el navegador…";
     OAuthConfig => "Configure the provider client ID and secret if required. See System Logs.", "הגדירו מזהה לקוח וסוד לפי הצורך. ראו יומן מערכת.", "Configure el ID y secreto de cliente si se requiere. Consulte el registro.";
-    Appearance => "Appearance & Liquid Glass", "מראה ו-Liquid Glass", "Apariencia y Liquid Glass";
+    Appearance => "Appearance", "מראה", "Apariencia";
     LanguageLayout => "Language & layout direction", "שפה וכיוון פריסה", "Idioma y dirección del diseño";
     KeyboardShortcuts => "Keyboard Shortcuts", "קיצורי מקלדת", "Atajos de teclado";
     CyclePreset => "Cycle Preset", "החלפת קיצור", "Cambiar preajuste";
@@ -291,6 +291,11 @@ texts! {
     Elapsed => "Elapsed", "זמן שחלף", "Tiempo transcurrido";
     RegistryClean => "Registry entry removed", "ערך הרישום הוסר", "Registro eliminado";
     CleanupPaths => "Cleanup targets", "יעדי ניקוי", "Rutas de limpieza";
+    MenuRun => "Run", "הרצה", "Ejecutar";
+    MenuView => "View", "תצוגה", "Vista";
+    GlassEffect => "Glass transparency", "שקיפות זכוכית", "Transparencia de vidrio";
+    GlassOn => "On", "פעיל", "Activada";
+    GlassOff => "Off", "כבוי", "Desactivada";
     BrowseFolder => "Choose folder…", "בחירת תיקייה…", "Elegir carpeta…";
     SetupPayloadMissing => "Place the IDE and uninstaller beside setup.", "מקמו את ה-IDE ואת מסיר ההתקנה לצד קובץ ההתקנה.", "Coloque el IDE y el desinstalador junto a setup.";
     CopyingPayload => "Copying application files", "מעתיק קבצי יישום", "Copiando archivos del programa";
@@ -300,7 +305,7 @@ texts! {
     PythonTranslator => "Live Python Translator", "מתרגם Python חי", "Traductor Python en vivo";
     InstantLive => "Instant Live", "תרגום מיידי", "En vivo";
     AiEnhanced => "AI Enhanced", "שיפור AI", "Mejorado con IA";
-    RefineWithAi => "✨ Refine with AI", "✨ שיפור באמצעות AI", "✨ Refinar con IA";
+    RefineWithAi => "Refine with AI", "שיפור באמצעות AI", "Refinar con IA";
     CopyCode => "Copy", "העתקה", "Copiar";
     ApiKeyPlaceholder => "API key", "מפתח API", "Clave API";
     OllamaEndpoint => "Ollama endpoint", "כתובת Ollama", "Endpoint Ollama";

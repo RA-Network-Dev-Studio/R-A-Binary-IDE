@@ -26,7 +26,7 @@ fn open_main_window(cx: &mut App) -> Result<(), StartupError> {
             appears_transparent: true,
             traffic_light_position: Some(point(px(14.0), px(14.0))),
         }),
-        window_background: WindowBackgroundAppearance::Blurred,
+        window_background: WindowBackgroundAppearance::Opaque,
         app_id: Some("ra-binary-ide".to_string()),
         ..Default::default()
     };

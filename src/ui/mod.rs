@@ -71,7 +71,7 @@ impl Render for Tooltip {
         div()
             .px_2()
             .py_1()
-            .rounded(px(9999.0))
+            .rounded(px(4.0))
             .border_1()
             .border_color(theme::border())
             .bg(gpui::rgba(theme::tokens().overlay))
@@ -102,13 +102,13 @@ pub fn button(
         .justify_center()
         .h(px(26.0))
         .px_2()
-        .rounded(px(9999.0))
+        .rounded(px(4.0))
         .border_1()
-        .border_color(theme::alpha(accent, if selected { 0xCC } else { 0x55 }))
-        .bg(theme::alpha(accent, if selected { 0x40 } else { 0x14 }))
-        .text_color(rgb(accent))
+        .border_color(if selected { theme::alpha(accent, 0x88) } else { theme::border() })
+        .bg(if selected { theme::alpha(accent, 0x24) } else { theme::alpha(theme::BG_SECONDARY, 0) })
+        .text_color(rgb(if selected { accent } else { theme::TEXT_PRIMARY }))
         .text_xs()
-        .font_weight(FontWeight::SEMIBOLD)
+        .font_weight(FontWeight::NORMAL)
         .cursor_pointer()
         .hover(move |style| style.bg(theme::alpha(accent, 0x30)))
         .active(|style| style.opacity(0.6))
@@ -116,15 +116,15 @@ pub fn button(
 }
 
 /// A small non-interactive label pill.
-pub fn badge(label: impl Into<SharedString>, accent: u32) -> Div {
+pub fn badge(label: impl Into<SharedString>, _accent: u32) -> Div {
     div()
         .flex_none()
         .px_2()
-        .rounded(px(9999.0))
+        .rounded(px(4.0))
         .border_1()
-        .border_color(theme::alpha(accent, 0x55))
-        .bg(theme::alpha(accent, 0x14))
-        .text_color(rgb(accent))
+        .border_color(theme::border())
+        .bg(theme::alpha(theme::BG_SECONDARY, 0))
+        .text_color(rgb(theme::TEXT_MUTED))
         .text_xs()
         .child(label.into())
 }

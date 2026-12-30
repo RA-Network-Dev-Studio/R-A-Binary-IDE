@@ -29,7 +29,7 @@ pub fn run_window<V: Render + 'static>(
                 appears_transparent: true,
                 traffic_light_position: Some(point(px(14.0), px(14.0))),
             }),
-            window_background: WindowBackgroundAppearance::Blurred,
+            window_background: WindowBackgroundAppearance::Opaque,
             ..Default::default()
         };
         if let Err(e) = cx.open_window(options, move |window, cx| cx.new(|cx| build(window, cx))) {
@@ -108,6 +108,6 @@ pub fn shell(language: Language) -> Div {
         .flex_col()
         .bg(rgb(theme::BG_PRIMARY))
         .text_color(rgb(theme::TEXT_PRIMARY))
-        .text_sm()
+        .text_sm().font_family("Segoe UI")
         .when(language.is_rtl(), |d| d.text_right())
 }

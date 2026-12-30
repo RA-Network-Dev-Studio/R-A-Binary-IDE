@@ -28,7 +28,7 @@ fn sheet() -> Div {
 pub fn file_menu(state: &Entity<IdeState>, app: &IdeState) -> Stateful<Div> {
     let language = app.language;
     let rtl = app.is_rtl();
-    let entries: [(&'static str, TextKey, fn(&mut IdeState)); 9] = [
+    let entries: [(&'static str, TextKey, fn(&mut IdeState)); 11] = [
         (
             "menu-new-file",
             TextKey::MenuNewFile,
@@ -59,6 +59,8 @@ pub fn file_menu(state: &Entity<IdeState>, app: &IdeState) -> Stateful<Div> {
             TextKey::MenuOpenProject,
             IdeState::load_encrypted_project_from_disk,
         ),
+        ("menu-workspace-save", TextKey::Save, IdeState::save_workspace),
+        ("menu-workspace-load", TextKey::Load, IdeState::load_workspace),
         ("menu-export", TextKey::ExportBin, IdeState::export_bin),
         ("menu-build", TextKey::BuildExe, IdeState::build_exe),
         (
@@ -78,7 +80,7 @@ pub fn file_menu(state: &Entity<IdeState>, app: &IdeState) -> Stateful<Div> {
     });
     // Traffic lights always occupy the physical left, even in RTL.
     let padding = 12.0 + if rtl { 0.0 } else { TRAFFIC_LIGHT_GUTTER };
-    let offset = px(padding + FILE_BUTTON_OFFSET + if app.portable_mode { 68.0 } else { 0.0 });
+    let offset = px(padding + FILE_BUTTON_OFFSET);
     div()
         .id("file-menu-backdrop")
         .absolute()
@@ -190,7 +192,7 @@ fn section(app: &IdeState, key: TextKey) -> Div {
 }
 
 fn account_page(state: &Entity<IdeState>, app: &IdeState) -> Div {
-    let t = |key| app.t(key);
+    let t = |key| i18n::display_text(app.language, key);
     let rtl = app.is_rtl();
     let mut page = div()
         .flex()
@@ -269,7 +271,7 @@ fn account_page(state: &Entity<IdeState>, app: &IdeState) -> Div {
 
 fn general_page(state: &Entity<IdeState>, app: &IdeState) -> Div {
     let rtl = app.is_rtl();
-    let t = |key| app.t(key);
+    let t = |key| i18n::display_text(app.language, key);
     let themes = [
         ("dark-theme", ThemeMode::NeonMidnightDark),
         ("light-theme", ThemeMode::FrostedIceLight),
@@ -340,7 +342,11 @@ fn general_page(state: &Entity<IdeState>, app: &IdeState) -> Div {
         .flex()
         .flex_col()
         .gap_3()
-        .child(section(app, TextKey::Appearance).child(dir_row(rtl).gap_3().children(themes)))
+        .child(section(app, TextKey::Appearance)
+            .child(dir_row(rtl).gap_3().children(themes))
+            .child(dir_row(rtl).items_center().gap_3().child(div().flex_1().child(t(TextKey::GlassEffect)))
+                .child(button("glass-effect", t(if app.glass_enabled { TextKey::GlassOn } else { TextKey::GlassOff }), theme::ACCENT_BLUE, app.glass_enabled)
+                    .on_click(on_state_click(state, IdeState::toggle_glass)))))
         .child(section(app, TextKey::LanguageLayout).child(
             dir_row(rtl).gap_2().children(languages).child(badge(
                 if rtl { "RTL" } else { "LTR" },
@@ -378,10 +384,10 @@ fn general_page(state: &Entity<IdeState>, app: &IdeState) -> Div {
 }
 
 fn danger_page(state: &Entity<IdeState>, app: &IdeState) -> Div {
-    let t = |key| app.t(key);
+    let t = |key| i18n::display_text(app.language, key);
     let reset_armed = app.danger_confirmation == Some(DangerAction::Reset);
     let uninstall_armed = app.danger_confirmation == Some(DangerAction::Uninstall);
-    let rose = 0xFF4D6D;
+    let rose = theme::ACCENT_ROSE;
     let handle = state.clone();
     div()
         .flex()

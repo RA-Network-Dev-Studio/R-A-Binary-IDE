@@ -22,13 +22,12 @@ rustc --edition 2021 --test core_tests.rs -o /tmp/core_tests && /tmp/core_tests
 | 7 | Snippet library, `.bin` / `.exe` export, save and load |
 | 8 | R&A branding, Liquid Glass themes, custom titlebar, English / Hebrew / Spanish |
 
-The templates, cycled with the toolbar selector, are Empty Binary, Hello Console,
+The templates, selected from the Run menu, are Empty Binary, Hello Console,
 Counter Loop, Pixel Gradient and Interactive Echo.
 
 ## Liquid Glass themes
 
-The titlebar pill switches between **Neon Midnight** (dark) and **Frosted Ice**
-(light); each has its own R&A logo. Panels are translucent cards with 18px
+Settings provides **Dark** and **Light** appearance options and an independent Glass transparency toggle; each theme has its own R&A logo. Panels are translucent cards with 18px
 corners, a 1px border, a specular top rim and a faint shadow (alpha at most
 0x28 dark, 0x14 light). Windows and macOS blur the desktop behind the window;
 elsewhere the window background is opaque. Tokens live in `src/palette.rs`.
@@ -38,7 +37,7 @@ The 42px transparent glass titlebar has physical-left red, yellow and green wind
 
 ## Languages and direction
 
-The language pill cycles English (LTR), עברית (RTL) and Español (LTR). Strings
+Settings lets you select English (LTR), עברית (RTL) and Español (LTR). Strings
 live in `src/i18n.rs`. Hebrew mirrors the titlebar, toolbar, panel headers and
 the editor/inspector split.
 
@@ -240,7 +239,7 @@ on each platform, and the layout at the 1180x700 minimum size.
 
 ## Stage 11: Live Python Translator & AI Assistant
 
-Open the docked translator from the Python button, Extensions drawer, or the
+Open the docked translator from the View menu, Extensions drawer, or the
 customizable Ctrl+P shortcut. Instant Live uses the existing VM decoder, maps
 generated lines back to binary editor rows, and updates as the document changes.
 Structurally nested backward branches become Python loops. Other control flow
@@ -315,7 +314,7 @@ indirect code targets, self-modifying programs and direct low-address memory
 dereferences outside the translated syscall buffer interface are not a complete
 native virtualization of the VM.
 
-File > Build Release Suite (3 EXEs), or the adjacent Build toolbar action,
+File > Build Release Suite (3 EXEs)
 runs cargo build --release --locked --bins in the source checkout in a background
 worker and reports progress and final sizes to Console. The four executables
 and README/license sidecars are copied to the export directory's release

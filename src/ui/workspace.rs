@@ -25,6 +25,7 @@ pub struct WorkspaceView {
     /// Keeps shortcuts working when the editor does not have focus.
     focus: FocusHandle,
     toolbar: Entity<Toolbar>,
+    glass: bool,
     editor: Entity<EditorPane>,
     inspector: Entity<InspectorPane>,
     python: Entity<PythonTranslatorPane>,
@@ -70,6 +71,7 @@ impl WorkspaceView {
             snippets: cx.new(|cx| SnippetsDrawer::new(state.clone(), cx)),
             vram: cx.new(|cx| VramWindow::new(state.clone(), cx)),
             toolbar: cx.new(|cx| Toolbar::new(state.clone(), cx)),
+            glass: false,
             editor: cx.new(|cx| EditorPane::new(state.clone(), cx)),
             inspector: cx.new(|cx| InspectorPane::new(state.clone(), cx)),
             python: cx.new(|cx| PythonTranslatorPane::new(state.clone(), cx)),
@@ -217,6 +219,11 @@ impl Render for WorkspaceView {
         let floating = display_open && !docked;
         let state = self.state.read(cx);
         theme::set_mode(state.theme_mode);
+        theme::set_glass(state.glass_enabled);
+        if self.glass != state.glass_enabled {
+            self.glass = state.glass_enabled;
+            window.set_background_appearance(if self.glass { gpui::WindowBackgroundAppearance::Blurred } else { gpui::WindowBackgroundAppearance::Opaque });
+        }
         let inspector_open = state.inspector_open;
         let drawer_open = state.side_drawer != SideDrawer::None;
         let left_side = if drawer_open {
@@ -274,8 +281,8 @@ impl Render for WorkspaceView {
             .bg(rgb(theme::BG_PRIMARY))
             .text_color(rgb(theme::TEXT_PRIMARY))
             .text_sm()
+            .font_family("Segoe UI")
             .child(title_bar)
-            .child(self.toolbar.clone())
             .child(
                 // Mirrored in RTL: inspector on the left, editor on the right.
                 dir_row(rtl)
@@ -316,6 +323,7 @@ impl Render for WorkspaceView {
                         .child(self.console.clone()),
                 )
             })
+            .child(self.toolbar.clone())
             // Over the editor, under a popped-out console.
             .when(self.snippets_open, |root| {
                 root.child(
@@ -325,7 +333,7 @@ impl Render for WorkspaceView {
                             + theme::TOOLBAR_HEIGHT
                             + theme::ACTION_BAR_HEIGHT
                             + theme::GAP))
-                        .bottom(px(theme::CONSOLE_HEIGHT + 2.0 * theme::GAP))
+                        .bottom(px(theme::CONSOLE_HEIGHT + 25.0 + 2.0 * theme::GAP))
                         // Over the editor, whichever side it is on.
                         .map(|drawer| {
                             if rtl {

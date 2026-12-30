@@ -11,6 +11,11 @@ pub use crate::palette::{
     BIT_ZERO, BORDER_SUBTLE, TEXT_MUTED, TEXT_PRIMARY,
 };
 
+static GLASS: AtomicBool = AtomicBool::new(false);
+
+pub fn glass_enabled() -> bool { GLASS.load(Ordering::Relaxed) }
+pub fn set_glass(enabled: bool) { GLASS.store(enabled, Ordering::Relaxed); }
+
 static LIGHT: AtomicBool = AtomicBool::new(false);
 
 pub fn mode() -> ThemeMode {
@@ -53,7 +58,7 @@ pub fn mark_image() -> Arc<Image> {
 
 fn resolve(color: u32) -> u32 {
     // Only Windows and macOS blur the desktop behind the window.
-    let blur = cfg!(any(target_os = "windows", target_os = "macos"));
+    let blur = glass_enabled() && cfg!(any(target_os = "windows", target_os = "macos"));
     tokens().resolve(color, blur)
 }
 
@@ -79,6 +84,7 @@ pub fn border() -> Rgba {
 
 /// A soft outer shadow, faint enough not to hide the desktop blur.
 pub fn card_shadow() -> Vec<BoxShadow> {
+    if !glass_enabled() { return Vec::new(); }
     vec![BoxShadow {
         color: rgba(u32::from(tokens().shadow_alpha)).into(),
         offset: point(px(0.0), px(6.0)),
@@ -88,15 +94,15 @@ pub fn card_shadow() -> Vec<BoxShadow> {
 }
 
 pub const TITLEBAR_HEIGHT: f32 = 42.0;
-pub const TOOLBAR_HEIGHT: f32 = 48.0;
+pub const TOOLBAR_HEIGHT: f32 = 0.0;
 /// The snippets and file row under the toolbar.
-pub const ACTION_BAR_HEIGHT: f32 = 34.0;
+pub const ACTION_BAR_HEIGHT: f32 = 0.0;
 pub const SNIPPETS_WIDTH: f32 = 380.0;
 pub const CONSOLE_HEIGHT: f32 = 200.0;
 pub const INSPECTOR_WIDTH: f32 = 380.0;
 /// Space between cards.
 pub const GAP: f32 = 8.0;
-pub const CARD_RADIUS: f32 = 18.0;
+pub const CARD_RADIUS: f32 = 5.0;
 /// The radius of a child that sits inside a card's 1px border. GPUI clips to
 /// rectangles only, so edge children must round their own corners.
 pub const INNER_RADIUS: f32 = CARD_RADIUS - 1.0;
