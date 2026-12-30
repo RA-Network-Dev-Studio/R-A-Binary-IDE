@@ -30,7 +30,7 @@ A native Windows x86-64 binary development environment written in Rust and GPUI.
 
 ## Quick start
 
-1. Download [Final Release V2](https://github.com/RA-Network-Dev-Studio/ra-binary-ide/releases/tag/v0.4.0-final-v2) and extract the Windows ZIP.
+1. Download [Final Release V2](https://github.com/RA-Network-Dev-Studio/R-A-Binary-IDE/releases/tag/v0.4.0-final-v2) and extract the Windows ZIP.
 2. Open **release/ra-binary-ide.exe** for the standard desktop application, or **release/ra-binary-ide-portable.exe** for portable use.
 3. Cycle the template selector to **Hello Console**, then press **F5**.
 4. Try **Counter Loop** with a breakpoint, or **Pixel Gradient** to see the virtual GPU.
