@@ -34,9 +34,7 @@ corners, a 1px border, a specular top rim and a faint shadow (alpha at most
 elsewhere the window background is opaque. Tokens live in `src/palette.rs`.
 The GPU window's chrome follows the theme; framebuffer pixels never do.
 
-The 42px titlebar uses the system's hit-testing for drag and caption buttons on
-Windows, and native traffic lights on macOS. On Linux it adds its own buttons
-only when the compositor leaves decorations to the application.
+The 42px transparent glass titlebar has physical-left red, yellow and green window controls. Windows uses direct GPUI click events; macOS uses native traffic lights. The separate drag area retains system hit-testing.
 
 ## Languages and direction
 
@@ -275,10 +273,7 @@ Build all four Windows executables from the existing locked dependency set:
     cargo test --locked
     cargo check --all-targets --locked
 
-The bundled release directory contains ra-binary-ide-setup.exe, the standard
-ra-binary-ide.exe payload, ra-binary-ide-portable.exe, uninstall.exe, this README,
-and the R&A license. Extract the whole directory before running setup so it can
-locate the two adjacent payload executables.
+The GitHub release distributes ra-binary-ide-setup.exe, ra-binary-ide-portable.exe and uninstall.exe. Download all three files into the same folder before running setup. The portable executable doubles as the installation payload when setup copies it under the standard ra-binary-ide.exe name. Source builds additionally produce the standard executable directly.
 
 Setup is a four-page native GPUI wizard. Accept the R&A terms, select a dedicated
 empty installation directory (default %LOCALAPPDATA%/R&A/BinaryIDE), and install.

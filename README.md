@@ -30,13 +30,21 @@ A native Windows x86-64 binary development environment written in Rust and GPUI.
 
 ## Quick start
 
-1. Download [Final Release V2](https://github.com/RA-Network-Dev-Studio/R-A-Binary-IDE/releases/tag/v0.4.0-final-v2) and extract the Windows ZIP.
-2. Open **release/ra-binary-ide.exe** for the standard desktop application, or **release/ra-binary-ide-portable.exe** for portable use.
-3. Cycle the template selector to **Hello Console**, then press **F5**.
-4. Try **Counter Loop** with a breakpoint, or **Pixel Gradient** to see the virtual GPU.
-5. Press **Ctrl+P** to open the live Python translator.
+Download the Windows executables from [Final Release V2](https://github.com/RA-Network-Dev-Studio/R-A-Binary-IDE/releases/tag/v0.4.0-final-v2).
 
-For installation, keep the complete release directory together and run the setup executable. Portable data is stored beside the portable executable in RA-Portable-Data.
+| Download | Purpose |
+| --- | --- |
+| [ra-binary-ide-setup.exe](https://github.com/RA-Network-Dev-Studio/R-A-Binary-IDE/releases/download/v0.4.0-final-v2/ra-binary-ide-setup.exe) | Installation wizard |
+| [ra-binary-ide-portable.exe](https://github.com/RA-Network-Dev-Studio/R-A-Binary-IDE/releases/download/v0.4.0-final-v2/ra-binary-ide-portable.exe) | Standalone portable application and installer payload |
+| [uninstall.exe](https://github.com/RA-Network-Dev-Studio/R-A-Binary-IDE/releases/download/v0.4.0-final-v2/uninstall.exe) | Scoped uninstaller |
+
+For a standard installation, download all three files to the same folder and run setup. For portable use, run the portable executable directly; its data is stored beside it in RA-Portable-Data.
+
+1. Cycle the template selector to **Hello Console**, then press **F5**.
+2. Try **Counter Loop** with a breakpoint, or **Pixel Gradient** to see the virtual GPU.
+3. Press **Ctrl+P** to open the live Python translator.
+
+The 42px transparent Liquid Glass titlebar places red, yellow and green window controls on the far left in every language.
 
 ## Screenshots
 
@@ -58,7 +66,7 @@ For installation, keep the complete release directory together and run the setup
 
 More captures: [Account](docs/screenshots/account-center.jpg) · [Danger Zone](docs/screenshots/danger-zone.jpg) · [Snippets](docs/screenshots/snippet-library.jpg) · [Release Suite](docs/screenshots/release-suite-builder.jpg).
 
-Screenshots are from the Windows release executable in a disposable test workspace. Local filesystem paths have been obscured for publication.
+Screenshots show Windows test workspaces across the final release development. Local filesystem paths have been obscured for publication.
 
 ## Default keyboard shortcuts
 

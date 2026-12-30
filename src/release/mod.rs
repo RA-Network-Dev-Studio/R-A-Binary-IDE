@@ -373,12 +373,15 @@ fn write_payload(
         !same_path(source, directory),
         "Choose a directory different from the release package"
     );
-    for name in [IDE_EXE, UNINSTALL_EXE] {
-        anyhow::ensure!(
-            source.join(name).is_file(),
-            "Missing {name} beside setup. Extract the complete release suite first."
-        );
-    }
+    // The published three-executable suite carries the IDE payload in the
+    // portable executable. Existing four-binary source builds remain supported.
+    let ide = if source.join(IDE_EXE).is_file() {
+        source.join(IDE_EXE)
+    } else {
+        source.join(PORTABLE_EXE)
+    };
+    anyhow::ensure!(ide.is_file(), "Missing {PORTABLE_EXE} beside setup.");
+    anyhow::ensure!(source.join(UNINSTALL_EXE).is_file(), "Missing {UNINSTALL_EXE} beside setup.");
     fs::create_dir_all(directory)?;
     // Mark the validated dedicated directory first, so interrupted copies can
     // be retried safely without treating the partially installed files as foreign.
@@ -389,8 +392,8 @@ fn write_payload(
     };
     let manifest_bytes = serde_json::to_vec_pretty(&manifest)?;
     crate::auth::write_local_file(directory, MANIFEST, &manifest_bytes)?;
-    for name in [IDE_EXE, UNINSTALL_EXE] {
-        let bytes = crate::security::read_bounded(&source.join(name), 128 * 1024 * 1024)?;
+    for (name, payload) in [(IDE_EXE, ide), (UNINSTALL_EXE, source.join(UNINSTALL_EXE))] {
+        let bytes = crate::security::read_bounded(&payload, 128 * 1024 * 1024)?;
         crate::auth::write_local_file(directory, name, &bytes)?;
         progress(name);
     }
@@ -506,6 +509,11 @@ mod tests {
         fs::write(source.join(IDE_EXE), b"ide-v2").unwrap();
         write_payload(&source, &target, |_| {}).unwrap();
         assert_eq!(fs::read(target.join(IDE_EXE)).unwrap(), b"ide-v2");
+        fs::remove_file(source.join(IDE_EXE)).unwrap();
+        fs::write(source.join(PORTABLE_EXE), b"portable-v3").unwrap();
+        write_payload(&source, &target, |_| {}).unwrap();
+        assert_eq!(fs::read(target.join(IDE_EXE)).unwrap(), b"portable-v3");
+        assert!(!portable_mode(&target.join(IDE_EXE), None));
         fs::remove_dir_all(root).unwrap();
     }
 

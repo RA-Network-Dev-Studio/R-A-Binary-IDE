@@ -9,7 +9,7 @@ use crate::palette::ThemeMode;
 use crate::state::{DangerAction, IdeState, SettingsTab, ShortcutAction, SPEEDS};
 use crate::theme;
 use crate::ui::badge;
-use crate::ui::titlebar::FILE_BUTTON_OFFSET;
+use crate::ui::titlebar::{FILE_BUTTON_OFFSET, TRAFFIC_LIGHT_GUTTER};
 use crate::ui::{button, card, dir_row, on_state_click, rim};
 
 const MENU_WIDTH: f32 = 310.0;
@@ -76,12 +76,8 @@ pub fn file_menu(state: &Entity<IdeState>, app: &IdeState) -> Stateful<Div> {
             },
         ))
     });
-    // The macOS traffic lights push the bar's left padding out.
-    let padding = if cfg!(target_os = "macos") && !rtl {
-        78.0
-    } else {
-        12.0
-    };
+    // Traffic lights always occupy the physical left, even in RTL.
+    let padding = 12.0 + if rtl { 0.0 } else { TRAFFIC_LIGHT_GUTTER };
     let offset = px(padding + FILE_BUTTON_OFFSET + if app.portable_mode { 68.0 } else { 0.0 });
     div()
         .id("file-menu-backdrop")

@@ -1,8 +1,8 @@
-use crate::i18n::{text, Language, TextKey};
+use crate::i18n::Language;
 use crate::theme::{self, rgb};
 use crate::ui::{button, dir_row};
 use gpui::{
-    div, img, point, prelude::*, px, size, App, Application, Bounds, ClickEvent, Div, FontWeight,
+    div, img, point, prelude::*, px, rgba, size, App, Application, Bounds, ClickEvent, Div, FontWeight,
     TitlebarOptions, Window, WindowBackgroundAppearance, WindowBounds, WindowControlArea,
     WindowOptions,
 };
@@ -49,48 +49,40 @@ pub fn titlebar(
     switch_language: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
 ) -> Div {
     let rtl = language.is_rtl();
-    dir_row(rtl)
+    div()
+        .flex()
         .w_full()
+        .flex_none()
         .h(px(theme::TITLEBAR_HEIGHT))
         .items_center()
         .px_3()
         .gap_2()
-        .bg(rgb(theme::BG_TERTIARY))
-        .border_b_1()
-        .border_color(theme::glass_border())
-        .child(img(theme::logo_image()).size(px(28.0)))
-        .child(div().font_weight(FontWeight::BOLD).child(title))
+        .bg(rgba(0x00000000))
+        .child(crate::ui::titlebar::traffic_lights(busy))
         .child(
-            div()
+            dir_row(rtl)
                 .flex_1()
+                .min_w_0()
                 .h_full()
-                .window_control_area(WindowControlArea::Drag),
+                .items_center()
+                .gap_2()
+                .child(img(theme::logo_image()).size(px(28.0)))
+                .child(div().font_weight(FontWeight::BOLD).child(title))
+                .child(
+                    div()
+                        .flex_1()
+                        .h_full()
+                        .window_control_area(WindowControlArea::Drag),
+                )
+                .child(
+                    button("wizard-theme", theme::mode().label(), theme::ACCENT_VIOLET, false)
+                        .on_click(switch_theme),
+                )
+                .child(
+                    button("wizard-language", language.label(), theme::ACCENT_CYAN, false)
+                        .on_click(switch_language),
+                ),
         )
-        .child(
-            button(
-                "wizard-theme",
-                theme::mode().label(),
-                theme::ACCENT_VIOLET,
-                false,
-            )
-            .on_click(switch_theme),
-        )
-        .child(
-            button(
-                "wizard-language",
-                language.label(),
-                theme::ACCENT_CYAN,
-                false,
-            )
-            .on_click(switch_language),
-        )
-        .when(!busy, |bar| {
-            bar.child(
-                button("wizard-close", "✕", theme::ACCENT_ROSE, false)
-                    .tooltip(crate::ui::hint(text(language, TextKey::Close)))
-                    .on_click(|_, window, _| window.remove_window()),
-            )
-        })
 }
 
 pub fn progress_bar(fraction: f32, accent: u32) -> Div {

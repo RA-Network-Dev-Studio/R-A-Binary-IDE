@@ -1,9 +1,9 @@
 //! The 42px glass titlebar: brand, drag area, theme and language pills and,
-//! where the system does not draw them, the caption buttons. Also the File menu
+//! the physical-left traffic lights. Also the File menu
 //! button, quick actions, settings gear and account avatar.
 
 use gpui::{
-    div, img, prelude::*, px, rgba, Div, Entity, FontWeight, MouseButton, Stateful, Window,
+    div, img, prelude::*, px, rgba, Div, Entity, FontWeight, MouseButton, Window,
     WindowControlArea,
 };
 
@@ -12,47 +12,50 @@ use crate::state::{IdeState, ShortcutAction};
 use crate::theme::{self, rgb};
 use crate::ui::{badge, button, dir_row, hint, on_state_click};
 
-const CAPTION_WIDTH: f32 = 46.0;
+pub const TRAFFIC_LIGHT_GUTTER: f32 = 64.0;
 /// Distance of the File button from the bar's starting edge, past the brand.
 pub const FILE_BUTTON_OFFSET: f32 = 248.0;
 
-/// Which caption button to draw.
-#[derive(Clone, Copy)]
-enum Caption {
-    Min,
-    Max,
-    Close,
-}
-
-fn caption(kind: Caption) -> Stateful<Div> {
-    let (id, glyph) = match kind {
-        Caption::Min => ("caption-min", "─"),
-        Caption::Max => ("caption-max", "□"),
-        Caption::Close => ("caption-close", "✕"),
+/// Shared custom titlebar controls. Native macOS traffic lights occupy the
+/// same left-hand gutter; other platforms use GPUI click events.
+pub fn traffic_lights(busy: bool) -> Div {
+    let circle = |id: &'static str, glyph: &'static str, color: u32| {
+        div()
+            .id(id)
+            .occlude()
+            .flex_none()
+            .flex()
+            .items_center()
+            .justify_center()
+            .size(px(12.0))
+            .rounded_full()
+            .bg(gpui::rgb(color))
+            .text_color(rgba(0x00000000))
+            .text_size(px(10.0))
+            .font_weight(FontWeight::BOLD)
+            .cursor_pointer()
+            .hover(|style| style.text_color(rgba(0x402020C0)))
+            .child(glyph)
     };
-    let hover = match kind {
-        Caption::Close => rgba(0xE81123CC),
-        Caption::Min | Caption::Max => theme::alpha(theme::TEXT_PRIMARY, 0x1F),
-    };
-    div()
-        .id(id)
-        .occlude()
+    let group = div()
         .flex()
         .flex_none()
+        .w(px(56.0))
         .items_center()
-        .justify_center()
-        .w(px(CAPTION_WIDTH))
-        .h(px(28.0))
-        .rounded(px(8.0))
-        .text_xs()
-        .hover(move |style| style.bg(hover))
-        .child(glyph)
+        .gap(px(8.0));
+    if cfg!(target_os = "macos") {
+        return group;
+    }
+    group
+        .child(circle("caption-close", "×", 0xFF5F56).when(!busy, |button| {
+            button.on_click(|_, window, _| window.remove_window())
+        }).when(busy, |button| button.opacity(0.45)))
+        .child(circle("caption-min", "−", 0xFFBD2E)
+            .on_click(|_, window, _| window.minimize_window()))
+        .child(circle("caption-max", "+", 0x27C93F)
+            .on_click(|_, window, _| window.zoom_window()))
 }
 
-/// On Windows the system handles the buttons through their hit-test areas, so
-/// they have no click handlers. macOS draws its own traffic lights. Linux
-/// needs buttons only when the compositor leaves decorations to the app.
-/// The buttons beside the brand: the File menu and the debugger shortcuts.
 fn actions(state: &Entity<IdeState>, rtl: bool, app: &IdeState) -> Div {
     let language = app.language;
     let t = |key| i18n::text(language, key);
@@ -173,29 +176,7 @@ fn account(state: &Entity<IdeState>, rtl: bool, app: &IdeState) -> Div {
         .child(avatar)
 }
 
-fn captions(rtl: bool, window: &Window) -> Option<Div> {
-    if cfg!(target_os = "windows") {
-        return Some(
-            dir_row(rtl)
-                .child(caption(Caption::Min).window_control_area(WindowControlArea::Min))
-                .child(caption(Caption::Max).window_control_area(WindowControlArea::Max))
-                .child(caption(Caption::Close).window_control_area(WindowControlArea::Close)),
-        );
-    }
-    let client_side = cfg!(target_os = "linux")
-        && matches!(
-            window.window_decorations(),
-            gpui::Decorations::Client { .. }
-        );
-    client_side.then(|| {
-        dir_row(rtl)
-            .child(caption(Caption::Min).on_click(|_, window, _| window.minimize_window()))
-            .child(caption(Caption::Max).on_click(|_, window, _| window.zoom_window()))
-            .child(caption(Caption::Close).on_click(|_, window, _| window.remove_window()))
-    })
-}
-
-pub fn render(state: &Entity<IdeState>, app: &IdeState, window: &Window) -> Div {
+pub fn render(state: &Entity<IdeState>, app: &IdeState, _window: &Window) -> Div {
     let rtl = app.is_rtl();
     let language = app.language.label();
     let brand = dir_row(rtl)
@@ -234,23 +215,28 @@ pub fn render(state: &Entity<IdeState>, app: &IdeState, window: &Window) -> Div 
             button("language", language, theme::ACCENT_CYAN, false)
                 .on_click(on_state_click(state, IdeState::cycle_language)),
         )
-        .child(account(state, rtl, app))
-        .children(captions(rtl, window));
+        .child(account(state, rtl, app));
 
-    dir_row(rtl)
+    div()
+        .flex()
         .flex_none()
         .items_center()
         .w_full()
         .h(px(theme::TITLEBAR_HEIGHT))
         .px_3()
-        // The macOS traffic lights stay on the physical left in both directions.
-        .when(cfg!(target_os = "macos"), |bar| bar.pl(px(78.0)))
         .gap_2()
-        .bg(rgb(theme::BG_TERTIARY))
-        .border_b_1()
-        .border_color(theme::glass_border())
-        .child(brand)
-        .child(actions(state, rtl, app))
-        .child(drag)
-        .child(switchers)
+        .bg(rgba(0x00000000))
+        .child(traffic_lights(false))
+        .child(
+            dir_row(rtl)
+                .flex_1()
+                .min_w_0()
+                .h_full()
+                .items_center()
+                .gap_2()
+                .child(brand)
+                .child(actions(state, rtl, app))
+                .child(drag)
+                .child(switchers),
+        )
 }
